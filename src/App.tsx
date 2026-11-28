@@ -1318,7 +1318,7 @@ export function App() {
     showToast('일반 FSRS 복습 모드로 돌아왔습니다.');
   };
 
-  // DOC UPDATE PDF (Unit 12~18) 175단어를 문제집 폴더(Vocabulary Engine/Unit 12~18)에 자동 등록
+  // DOC UPDATE PDF (Unit 01~08, 12~18) 단어를 문제집 폴더(Vocabulary Engine/Unit 01~08, 12~18)에 자동 등록
   useEffect(() => {
     if (localStorage.getItem(TEXTBOOK_SEED_STORAGE_KEY) === TEXTBOOK_SEED_VERSION) {
       return;
@@ -1358,7 +1358,7 @@ export function App() {
       saveCustomCategories(nextCats);
       scheduleCloudPush(nextItems, nextCats, stats);
       if (toAdd.length > 0) {
-        showToast(`📘 Unit 12~18 단어 카드 ${toAdd.length}개가 문제집 폴더에 자동 추가되었습니다!`);
+        showToast(`📘 교재 단어 카드 ${toAdd.length}개가 문제집 폴더에 자동 추가되었습니다!`);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
