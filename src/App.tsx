@@ -368,6 +368,7 @@ export function App() {
   });
   const [showGgModal, setShowGgModal] = useState<boolean>(false);
   const [showFolderGuideModal, setShowFolderGuideModal] = useState<boolean>(false);
+  const [isFolderEditMode, setIsFolderEditMode] = useState<boolean>(false);
   const [newParentFolder, setNewParentFolder] = useState<string>('');
   const [newChildFolder, setNewChildFolder] = useState<string>('');
 
@@ -1636,48 +1637,52 @@ export function App() {
             </span>
           </button>
 
-          <button
-              type="button"
-              className="folder-action-btn"
-              title="위로 이동"
-              disabled={sIdx === 0}
-              onClick={() => handleMoveTreeNode(node.fullPath, 'up')}
-          >
-            <ArrowUp size={12} />
-          </button>
-          <button
-              type="button"
-              className="folder-action-btn"
-              title="아래로 이동"
-              disabled={sIdx === siblings.length - 1}
-              onClick={() => handleMoveTreeNode(node.fullPath, 'down')}
-          >
-            <ArrowDown size={12} />
-          </button>
-          <button
-              type="button"
-              className="folder-action-btn"
-              title="하위 단원/유닛 추가"
-              onClick={() => handleQuickAddSubfolder(node.fullPath)}
-          >
-            <Plus size={12} />
-          </button>
-          <button
-              type="button"
-              className="folder-action-btn"
-              title="폴더 이름/경로 변경"
-              onClick={() => handleRenameFolder(node.fullPath)}
-          >
-            <Pencil size={12} />
-          </button>
-          <button
-              type="button"
-              className="folder-action-btn danger"
-              title="폴더 삭제"
-              onClick={() => handleDeleteCategory(node.fullPath)}
-          >
-            <Trash2 size={12} />
-          </button>
+          {isFolderEditMode && (
+            <div className="folder-actions-group">
+              <button
+                  type="button"
+                  className="folder-action-btn"
+                  title="위로 이동"
+                  disabled={sIdx === 0}
+                  onClick={() => handleMoveTreeNode(node.fullPath, 'up')}
+              >
+                <ArrowUp size={13} />
+              </button>
+              <button
+                  type="button"
+                  className="folder-action-btn"
+                  title="아래로 이동"
+                  disabled={sIdx === siblings.length - 1}
+                  onClick={() => handleMoveTreeNode(node.fullPath, 'down')}
+              >
+                <ArrowDown size={13} />
+              </button>
+              <button
+                  type="button"
+                  className="folder-action-btn"
+                  title="하위 단원/유닛 추가"
+                  onClick={() => handleQuickAddSubfolder(node.fullPath)}
+              >
+                <Plus size={13} />
+              </button>
+              <button
+                  type="button"
+                  className="folder-action-btn"
+                  title="폴더 이름/경로 변경"
+                  onClick={() => handleRenameFolder(node.fullPath)}
+              >
+                <Pencil size={13} />
+              </button>
+              <button
+                  type="button"
+                  className="folder-action-btn danger"
+                  title="폴더 삭제"
+                  onClick={() => handleDeleteCategory(node.fullPath)}
+              >
+                <Trash2 size={13} />
+              </button>
+            </div>
+          )}
         </div>
 
         {!isCollapsed && hasChildren && (
@@ -2704,7 +2709,7 @@ export function App() {
                   <div className="gg-box-title">
                     새 폴더 만들기 (▲/▼ 위치 변경 · ✏️ 이름/상위폴더 수정)
                   </div>
-                  <div style={{ display: 'flex', gap: 6 }}>
+                  <div className="folder-create-row">
                     <input
                         type="text"
                         className="mini-input"
@@ -2722,7 +2727,7 @@ export function App() {
                     <button
                         type="button"
                         className="submit-btn"
-                        style={{ whiteSpace: 'nowrap', padding: '0 12px' }}
+                        style={{ whiteSpace: 'nowrap', padding: '8px 12px' }}
                         onClick={handleAddFolderHierarchy}
                     >
                       + 생성
@@ -2752,23 +2757,33 @@ export function App() {
                       </button>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, margin: '6px 0 2px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, margin: '6px 0 4px', flexWrap: 'wrap' }}>
                       <button
                           type="button"
-                          className="helper-chip"
-                          style={{ fontSize: '0.68rem', padding: '2px 8px' }}
-                          onClick={handleCollapseAll}
+                          className={`helper-chip ${isFolderEditMode ? 'active' : ''}`}
+                          style={{ fontSize: '0.7rem', padding: '3px 9px' }}
+                          onClick={() => setIsFolderEditMode((prev) => !prev)}
                       >
-                        모두 접기
+                        {isFolderEditMode ? '✅ 편집 완료' : '✏️ 폴더 편집'}
                       </button>
-                      <button
-                          type="button"
-                          className="helper-chip"
-                          style={{ fontSize: '0.68rem', padding: '2px 8px' }}
-                          onClick={handleExpandAll}
-                      >
-                        모두 펼치기
-                      </button>
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <button
+                            type="button"
+                            className="helper-chip"
+                            style={{ fontSize: '0.68rem', padding: '2px 8px' }}
+                            onClick={handleCollapseAll}
+                        >
+                          모두 접기
+                        </button>
+                        <button
+                            type="button"
+                            className="helper-chip"
+                            style={{ fontSize: '0.68rem', padding: '2px 8px' }}
+                            onClick={handleExpandAll}
+                        >
+                          모두 펼치기
+                        </button>
+                      </div>
                     </div>
 
                     {categoryTree.map((node, nIdx) =>
@@ -4996,23 +5011,33 @@ export function App() {
                     </button>
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, margin: '4px 0 8px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, margin: '4px 0 8px', flexWrap: 'wrap' }}>
                     <button
                         type="button"
-                        className="helper-chip"
-                        style={{ fontSize: '0.68rem', padding: '2px 8px' }}
-                        onClick={handleCollapseAll}
+                        className={`helper-chip ${isFolderEditMode ? 'active' : ''}`}
+                        style={{ fontSize: '0.7rem', padding: '3px 9px' }}
+                        onClick={() => setIsFolderEditMode((prev) => !prev)}
                     >
-                      모두 접기
+                      {isFolderEditMode ? '✅ 편집 완료' : '✏️ 폴더 편집'}
                     </button>
-                    <button
-                        type="button"
-                        className="helper-chip"
-                        style={{ fontSize: '0.68rem', padding: '2px 8px' }}
-                        onClick={handleExpandAll}
-                    >
-                      모두 펼치기
-                    </button>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button
+                          type="button"
+                          className="helper-chip"
+                          style={{ fontSize: '0.68rem', padding: '2px 8px' }}
+                          onClick={handleCollapseAll}
+                      >
+                        모두 접기
+                      </button>
+                      <button
+                          type="button"
+                          className="helper-chip"
+                          style={{ fontSize: '0.68rem', padding: '2px 8px' }}
+                          onClick={handleExpandAll}
+                      >
+                        모두 펼치기
+                      </button>
+                    </div>
                   </div>
 
                   {categoryTree.map((node, nIdx) =>
