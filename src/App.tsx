@@ -1356,7 +1356,8 @@ export function App() {
       setCustomCategories(nextCats);
       saveVocabItems(nextItems);
       saveCustomCategories(nextCats);
-      scheduleCloudPush(nextItems, nextCats, stats);
+      // 주의: 마운트 직후 시드 추가 시 scheduleCloudPush / saveLocalUpdatedAt을 호출하면
+      // NAS 클라우드 pull보다 로컬 타임스탬프가 앞서 기존 원격 단어장을 덮어쓸 수 있으므로 호출하지 않음
       if (toAdd.length > 0) {
         showToast(`📘 교재 단어 카드 ${toAdd.length}개가 문제집 폴더에 자동 추가되었습니다!`);
       }
@@ -1996,21 +1997,46 @@ export function App() {
       let baseStats = stats;
       let pulledFromRemote = false;
 
+      let rescuedLocalItems = false;
+
       if (
           remoteCloudState &&
           remoteCloudState.items.length > 0 &&
           (remoteCloudState.updatedAt > localUpdated || items.length === 0 || forceResync)
       ) {
-        baseItems = remoteCloudState.items;
-        baseCategories =
+        // 원격에 없는 폴더/단어가 로컬에 남아 있을 경우(예: 다른 기기에서 복구) 덮어쓰지 않고 안전하게 병합
+        const remoteKeys = new Set(
+            remoteCloudState.items.map(
+                (it) => `${normalizeCategory(it.tag).toLowerCase()}::${it.word.trim().toLowerCase()}`
+            )
+        );
+        const remoteFolders = new Set(
+            remoteCloudState.items.map((it) => normalizeCategory(it.tag).toLowerCase())
+        );
+        const localOnlyFromMissingFolders = items.filter((it) => {
+          const folderKey = normalizeCategory(it.tag).toLowerCase();
+          const itemKey = `${folderKey}::${it.word.trim().toLowerCase()}`;
+          return !remoteFolders.has(folderKey) && !remoteKeys.has(itemKey);
+        });
+
+        baseItems =
+            localOnlyFromMissingFolders.length > 0
+                ? [...remoteCloudState.items, ...localOnlyFromMissingFolders]
+                : remoteCloudState.items;
+
+        const remoteCats =
             remoteCloudState.categories.length > 0
                 ? remoteCloudState.categories
                 : Array.from(new Set(remoteCloudState.items.map((it) => normalizeCategory(it.tag))));
+        const rescuedCats = localOnlyFromMissingFolders.map((it) => normalizeCategory(it.tag));
+        baseCategories = Array.from(new Set([...remoteCats, ...rescuedCats]));
+
         if (remoteCloudState.stats) {
           baseStats = remoteCloudState.stats;
         }
         saveLocalUpdatedAt(remoteCloudState.updatedAt);
         pulledFromRemote = true;
+        rescuedLocalItems = localOnlyFromMissingFolders.length > 0;
       }
 
       if (newItems.length > 0) {
@@ -2028,7 +2054,10 @@ export function App() {
         setItems(baseItems);
         setCustomCategories(baseCategories);
         setStats(baseStats);
-        if (!silent) {
+        if (rescuedLocalItems) {
+          scheduleCloudPush(baseItems, baseCategories, baseStats);
+          showToast(`🛡️ 기존 로컬 단어장과 클라우드를 안전하게 병합 복구했습니다!(총 ${baseItems.length}단어)`);
+        } else if (!silent) {
           showToast(`☁️ 다른 기기의 최신 단어장(${baseItems.length}단어)과 동기화되었습니다!`);
         }
       } else {
