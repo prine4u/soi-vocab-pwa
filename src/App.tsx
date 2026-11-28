@@ -2019,9 +2019,34 @@ export function App() {
           return !remoteFolders.has(folderKey) && !remoteKeys.has(itemKey);
         });
 
+        // 새로 추가된 교재 시드(Unit 01~18) 중 원격에 없는 단어도 안전하게 병합
+        const mergedKeySet = new Set(remoteKeys);
+        localOnlyFromMissingFolders.forEach((it) => {
+          mergedKeySet.add(`${normalizeCategory(it.tag).toLowerCase()}::${it.word.trim().toLowerCase()}`);
+        });
+        const missingSeedItems: VocabItem[] = [];
+        const missingSeedCats: string[] = [];
+        TEXTBOOK_UNIT_VOCABS.forEach((seed) => {
+          const normCat = normalizeCategory(seed.unit);
+          const key = `${normCat.toLowerCase()}::${seed.word.trim().toLowerCase()}`;
+          if (mergedKeySet.has(key)) return;
+          mergedKeySet.add(key);
+          missingSeedCats.push(normCat);
+          missingSeedItems.push(
+              createNewVocabItem(
+                  seed.word,
+                  seed.meaning,
+                  seed.example,
+                  new Date(),
+                  normCat,
+                  seed.phonetic
+              )
+          );
+        });
+
         baseItems =
-            localOnlyFromMissingFolders.length > 0
-                ? [...remoteCloudState.items, ...localOnlyFromMissingFolders]
+            localOnlyFromMissingFolders.length > 0 || missingSeedItems.length > 0
+                ? [...remoteCloudState.items, ...localOnlyFromMissingFolders, ...missingSeedItems]
                 : remoteCloudState.items;
 
         const remoteCats =
@@ -2029,14 +2054,14 @@ export function App() {
                 ? remoteCloudState.categories
                 : Array.from(new Set(remoteCloudState.items.map((it) => normalizeCategory(it.tag))));
         const rescuedCats = localOnlyFromMissingFolders.map((it) => normalizeCategory(it.tag));
-        baseCategories = Array.from(new Set([...remoteCats, ...rescuedCats]));
+        baseCategories = Array.from(new Set([...remoteCats, ...rescuedCats, ...missingSeedCats]));
 
         if (remoteCloudState.stats) {
           baseStats = remoteCloudState.stats;
         }
         saveLocalUpdatedAt(remoteCloudState.updatedAt);
         pulledFromRemote = true;
-        rescuedLocalItems = localOnlyFromMissingFolders.length > 0;
+        rescuedLocalItems = localOnlyFromMissingFolders.length > 0 || missingSeedItems.length > 0;
       }
 
       if (newItems.length > 0) {
