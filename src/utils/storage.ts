@@ -84,6 +84,24 @@ export function expandMeaningAbbreviations(text?: string): string {
     for (const [regex, replacement] of map) {
         result = result.replace(regex, replacement);
     }
+
+    // 괄호 없이 줄 시작이나 영단어/쉼표 뒤에 단독으로 쓰인 1글자 품사 약어도 풀네임으로 변환
+    const posFullMap: Record<string, string> = {
+        명: '(명사)',
+        동: '(동사)',
+        형: '(형용사)',
+        부: '(부사)',
+        대: '(대명사)',
+        전: '(전치사)',
+        접: '(접속사)',
+        감: '(감탄사)',
+        숙: '(숙어)',
+    };
+    result = result.replace(
+        /(^|\n|[A-Za-z],\s*|[A-Za-z]\s+|,\s*)(명|동|형|부|대|전|접|감|숙)(?=\s+)/g,
+        (_match, prefix: string, pos: string) => `${prefix}${posFullMap[pos] || pos}`
+    );
+
     return result;
 }
 

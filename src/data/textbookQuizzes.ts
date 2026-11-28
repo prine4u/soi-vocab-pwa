@@ -1,0 +1,396 @@
+import type { QuizPreset } from '../types';
+
+export type TextbookQuestionKind =
+    | 'choice'       // 3~5지선다 객관식 (Practice A/D/E, Chapter Review 1/2/3/4)
+    | 'input'        // 영어/한글 주관식 빈칸 입력 (Check Up A/B, Practice B, Chapter Review 03~05)
+    | 'translate';   // 문장 해석 연습 (Practice C - 모범 해석 확인 후 자가 채점 O/X)
+
+export interface TextbookQuizQuestion {
+    id: string;
+    section: string;         // 예: "Practice A · 빈칸 고르기", "유형 3 · 영영 뜻 파악하기"
+    numberLabel: string;     // 예: "01", "08"
+    kind: TextbookQuestionKind;
+    prompt: string;
+    subPrompt?: string;      // 한글 해석, 보기 상자 안내 등
+    options?: string[];      // 객관식 보기
+    correctAnswer: string;
+    acceptedAnswers?: string[];
+    explanation?: string;    // 해설 / 오답 노트용 설명
+    ttsText?: string;        // 원어민 발음으로 읽어줄 영어 단어 또는 문장
+    relatedWord?: string;    // 연관 표제어 (취약단어/별표 연동용)
+}
+
+export interface TextbookQuizPack {
+    id: string;
+    unitId: string;          // 'Unit 12' | 'Unit 13' | 'Unit 18'
+    category: Exclude<QuizPreset, 'unit-cards'>;
+    title: string;
+    subtitle: string;
+    badge: string;
+    questions: TextbookQuizQuestion[];
+}
+
+export interface TextbookVocabSeed {
+    unit: string;
+    word: string;
+    phonetic: string;
+    meaning: string;
+    example: string;
+}
+
+export const TEXTBOOK_UNIT_VOCABS: Record<string, TextbookVocabSeed[]> = {
+    'Vocabulary Engine/Unit 12': [
+        { unit: 'Vocabulary Engine/Unit 12', word: 'earth', phonetic: '[əːrθ]', meaning: '명 지구', example: 'A: How can we save the earth?\n어떻게 하면 지구를 지킬 수 있을까?\nB: We need to use less gas.\n우리는 휘발유를 더 적게 써야 해.' },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'hope', phonetic: '[houp]', meaning: '동 바라다, 희망하다\n명 희망\n[파] hopeful 형 희망에 찬', example: 'Tom is sick. I hope he feels better soon.\n톰이 아프다. 나는 그가 곧 낫길 바란다.' },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'seat', phonetic: '[siːt]', meaning: '명 좌석, 자리', example: 'May I have a window seat for the flight?\n비행기 창가 좌석을 구할 수 있을까요?' },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'straight', phonetic: '[streit]', meaning: '부 똑바로\n형 곧은, 똑바른\n[반] curved 형 곡선의, 굽은\n[영영] without a curve', example: "I don't like my curly hair. I want to have straight hair.\n나는 내 곱슬머리가 마음에 안 든다. 나는 생머리였으면 좋겠다." },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'piece', phonetic: '[piːs]', meaning: '명 조각, 단편\n[영영] a part that was broken off or cut off', example: 'Can I have a piece of chocolate cake?\n초콜릿 케이크 한 조각 먹을 수 있을까요?' },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'soon', phonetic: '[suːn]', meaning: '부 곧, 잠시 후에', example: 'We should hurry up because the party will start soon.\n파티가 곧 시작되기 때문에 우리는 서둘러야 한다.' },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'plate', phonetic: '[pleit]', meaning: '명 접시, 그릇', example: 'I was hungry. I finished almost everything on my plate.\n나는 배가 고팠다. 나는 접시 위에 거의 모든 것을 먹었다.' },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'anyway', phonetic: '[éniwèi]', meaning: '부 어쨌든', example: "I'm not good at cooking fish, but I'll try it anyway.\n나는 생선 요리를 잘하지는 못하지만 어쨌든 노력해 볼 것이다." },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'clothes', phonetic: '[klouz]', meaning: '명 옷, 의류', example: 'A: How much did you pay for the clothes?\n그 옷은 얼마 주고 샀어?\nB: The shirt was $12, and the coat was $25.\n셔츠는 12달러였고, 코트는 25달러였어.' },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'weekly', phonetic: '[wíːkli]', meaning: '형 매주의, 일주일의\n[파] week 명 주', example: 'Mary spent her weekly allowance on clothes.\n메리는 일주일의 용돈을 옷에 썼다.' },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'rule', phonetic: '[ruːl]', meaning: '명 규칙\n[영영] a statement that tells you what you should or shouldn\'t do', example: 'You need to learn the rules of the game first.\n너는 우선 게임의 규칙을 배워야 한다.' },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'review', phonetic: '[rivjúː]', meaning: '동 복습하다', example: 'You should review your notes before the exam.\n너는 시험 전에 노트 필기를 복습해야 한다.' },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'cinema', phonetic: '[sínəmə]', meaning: '명 영화관, 극장\n[유] theater 명 극장', example: "A: Let's go to the cinema tonight.\n오늘 밤에 극장에 가자.\nB: Okay. Which movie do you want to see?\n좋아. 너는 무슨 영화를 보고 싶니?" },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'still', phonetic: '[stil]', meaning: '부 아직, 여전히', example: "A: Are you still in the office?\n너는 아직 사무실에 있어?\nB: Yes. I'll be here until 8 pm.\n응. 나는 저녁 8시까지 여기에 있을 거야." },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'yet', phonetic: '[jet]', meaning: '부 아직', example: "A: Did you find your wallet? 너 지갑은 찾았어?\nB: Not yet. Maybe it's not here.\n아직. 여기에는 없는 것 같아." },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'easily', phonetic: '[íːzili]', meaning: '부 쉽게\n[반] difficultly 부 어렵게', example: "A: Wasn't it difficult to find this restaurant?\n이 음식점 찾기 어렵지 않았어?\nB: Not at all. I found it very easily.\n전혀. 나는 굉장히 쉽게 찾았어." },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'everywhere', phonetic: '[évrihwɛər]', meaning: '부 모든 곳, 어디나', example: "I looked everywhere, but I can't find my keys.\n나는 모든 곳을 다 찾아봤지만, 내 열쇠를 못 찾겠다." },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'twice', phonetic: '[twais]', meaning: '부 1. 두 번 2. 두 배로', example: 'I exercise twice a week, on Tuesdays and Thursdays.\n나는 화요일과 목요일, 일주일에 두 번 운동한다.' },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'later', phonetic: '[léitər]', meaning: '부 나중에, 후에', example: "A: Can I talk with you for a minute?\n잠깐 얘기할 수 있을까?\nB: I'm busy now. Can I talk to you later?\n나 지금 바빠. 나중에 얘기해도 될까?" },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'care', phonetic: '[kɛər]', meaning: '동 신경을 쓰다, 관심을 가지다\n[파] careful 형 주의 깊은, carefully 부 주의 깊게', example: 'I care about my grades at school.\n나는 학교 성적에 신경을 쓴다.' },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'toward', phonetic: '[tɔːrd]', meaning: '전 ~을 향해서', example: 'My puppy ran toward me in the park.\n내 강아지가 공원에서 나를 향해 달려왔다.' },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'be over', phonetic: '[biː óuvər]', meaning: '숙 끝나다', example: "Exams are finally over! It's time to enjoy our vacation.\n시험이 드디어 끝났다! 이제 방학을 즐길 때다." },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'be proud of', phonetic: '[biː praud ʌv]', meaning: '숙 ~을 자랑스러워하다', example: "My father likes to help the homeless. I'm very proud of him.\n아버지는 노숙자들을 돕는 것을 좋아하신다. 나는 아버지가 매우 자랑스럽다." },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'be ready for', phonetic: '[biː rédi fɔːr]', meaning: '숙 ~할 준비가 되다', example: 'A: Are you ready for the presentation?\n발표할 준비는 되었어?\nB: Yes. I practiced it many times.\n그럼. 나는 그것을 여러 번 연습했어.' },
+        { unit: 'Vocabulary Engine/Unit 12', word: 'because of', phonetic: '[bikɔ́ːz ʌv]', meaning: '숙 ~때문에', example: 'My flight was canceled because of bad weather.\n내가 탈 비행기가 악천후 때문에 취소되었다.' },
+    ],
+    'Vocabulary Engine/Unit 13': [
+        { unit: 'Vocabulary Engine/Unit 13', word: 'person', phonetic: '[pə́ːrsən]', meaning: '명 1. 사람 2. 개인', example: 'Jim is an honest person. He never tells lies.\n짐은 정직한 사람이다. 그는 결코 거짓말을 안 한다.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'princess', phonetic: '[prínses]', meaning: '명 공주', example: 'Princess Anne is the only daughter of Queen Elizabeth II.\n앤 공주는 엘리자베스 여왕 2세의 외동딸이다.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'sound', phonetic: '[saund]', meaning: '동 ~인 것 같다, ~처럼 들리다\n명 소리', example: "A: Let's go to see a movie. 영화 보러 가자.\nB: That sounds good. 그거 좋을 것 같다." },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'hard', phonetic: '[hɑːrd]', meaning: '형 어려운\n부 힘껏, 세게\n[반] easy 형 쉬운', example: "This math question is very hard. I can't solve it.\n이 수학 문제는 너무 어려워요. 나는 못 풀겠어요." },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'here', phonetic: '[hiər]', meaning: '부 여기(에)\n[반] there 부 저기(에)', example: 'A: Excuse me. Is there a bank near here?\n실례합니다. 이 근처에 은행이 있나요?' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'problem', phonetic: '[prɑ́bləm]', meaning: '명 문제', example: 'This kind of problem is too difficult for beginners.\n이런 종류의 문제는 초급자들에게 너무 어렵다.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'ring', phonetic: '[riŋ]', meaning: '동 울리다\n명 반지', example: 'My dog barks when the doorbell rings.\n나의 강아지는 벨이 울리면 짖는다.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'guitar', phonetic: '[gitɑ́ːr]', meaning: '명 기타', example: 'I practice the guitar every day.\n나는 매일 기타 연습을 한다.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'mistake', phonetic: '[mistéik]', meaning: '명 실수', example: 'I made a stupid mistake on the test.\n나는 시험에서 어리석은 실수를 했다.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'starfish', phonetic: '[stɑ́ːrfìʃ]', meaning: '명 불가사리', example: 'Starfish are sea animals with five arms.\n불가사리는 다섯 개의 팔을 가진 바다 동물이다.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'tradition', phonetic: '[trədíʃən]', meaning: '명 전통\n[파] traditional 형 전통적인, traditionally 부 전통적으로\n[유] custom 명 전통\n[영영] a very old belief, custom, or way of doing something', example: 'My family has a tradition of having dinner together.\n나의 가족은 함께 저녁을 먹는 전통이 있다.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'exercise', phonetic: '[éksərsàiz]', meaning: '동 운동하다', example: 'I exercise for an hour every day.\n매일 한 시간씩 운동해요.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'stress', phonetic: '[stres]', meaning: '명 스트레스\n[파] stressful 형 스트레스가 많은', example: 'The assignment gives me too much stress.\n그 과제는 내게 너무 많은 스트레스를 준다.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'stretch', phonetic: '[stretʃ]', meaning: '동 1. 뻗다 2. 늘이다\n[영영] to pull something to make it wider, looser, or longer', example: 'Ted stretched out his hand and picked up the book.\n테드는 손을 뻗어 그 책을 주웠다.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'result', phonetic: '[rizʌ́lt]', meaning: '명 결과', example: 'Sam was disappointed with his test result.\n샘은 시험 결과에 실망했다.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'island', phonetic: '[áilənd]', meaning: '명 섬\n[파] islander 명 섬사람\n[영영] a piece of land that is surrounded by water', example: 'Only 12 people live on the island.\n겨우 12명의 사람들만 그 섬에 살고 있다.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'grade', phonetic: '[greid]', meaning: '명 성적\n동 성적을 매기다', example: 'I studied hard to get better grades.\n나는 더 좋은 성적을 받기 위해 열심히 공부했다.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'novel', phonetic: '[nɑ́vəl]', meaning: '명 소설', example: 'Charlotte Bronte wrote the novel Jane Eyre.\n샬롯 브론테는 제인 에어라는 소설을 썼다.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'sauce', phonetic: '[sɔːs]', meaning: '명 소스, 양념', example: 'Add more tomato sauce to the pasta.\n파스타에 토마토 소스를 더 넣으세요.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'nature', phonetic: '[néitʃər]', meaning: '명 자연\n[파] natural 형 자연의', example: 'I enjoyed the beautiful nature on the island.\n나는 그 섬에서 아름다운 자연을 즐겼다.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'moment', phonetic: '[móumənt]', meaning: '명 순간', example: 'When was the best moment in your life?\n당신 인생에서 가장 좋았던 순간은 언제였나요?' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'both A and B', phonetic: '[bouθ ei ænd biː]', meaning: '숙 A와 B 둘 다', example: 'I like both fruits and vegetables.\n나는 과일과 채소 둘 다 좋아한다.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'check out', phonetic: '[tʃek aut]', meaning: '숙 확인하다', example: "David Jackson's new movie is amazing. You should check it out.\n데이비드 잭슨의 새 영화는 굉장해. 너도 한 번 확인해 봐." },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'clean up', phonetic: '[kliːn ʌp]', meaning: '숙 청소하다', example: 'I washed the dishes and cleaned up my bedroom.\n나는 설거지를 하고 내 침실을 청소했다.' },
+        { unit: 'Vocabulary Engine/Unit 13', word: 'cut into pieces', phonetic: '[kʌt íntuː píːsiz]', meaning: '숙 조각으로 자르다', example: 'Can you cut the onion into pieces?\n그 양파를 여러 조각으로 잘라주겠니?' },
+    ],
+    'Vocabulary Engine/Unit 18': [
+        { unit: 'Vocabulary Engine/Unit 18', word: 'pet', phonetic: '[pet]', meaning: '명 애완동물\n[영영] an animal that you raise and take care of', example: 'I feed and walk my pet every day.\n나는 매일 내 애완동물을 먹이고 산책시킨다.' },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'nothing', phonetic: '[nʌ́θiŋ]', meaning: '대 아무것도 (~않다)', example: 'Nothing happened last night.\n어젯밤에 아무 일도 일어나지 않았다.' },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'minute', phonetic: '[mínit]', meaning: '명 1. (시간 단위) 분 2. 잠깐', example: 'The movie starts in ten minutes.\n영화는 10분 후에 시작한다.' },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'often', phonetic: '[ɔ́ːfən]', meaning: '부 자주', example: 'My friends and I often go to the museum.\n내 친구들과 나는 자주 박물관에 간다.' },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'season', phonetic: '[síːzn]', meaning: '명 계절', example: 'My favorite season is summer.\n내가 가장 좋아하는 계절은 여름이다.' },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'market', phonetic: '[mɑ́ːrkit]', meaning: '명 시장\n[영영] a public place where people buy and sell goods', example: 'I buy fruits and vegetables at the market.\n나는 시장에서 과일과 채소를 산다.' },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'taste', phonetic: '[teist]', meaning: '동 ~ 맛이 나다', example: "The soup tastes good, but it's a little salty.\n국이 맛있긴 하지만 조금 짜다." },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'smell', phonetic: '[smel]', meaning: '동 ~ 냄새가 나다', example: 'There are many flowers in the garden. They smell good.\n정원에는 꽃이 많이 있다. 그것들은 향기가 좋다.' },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'polite', phonetic: '[pəláit]', meaning: '형 예의 바른, 공손한', example: 'Sam is always polite to his teachers.\n샘은 선생님들께 항상 공손하다.' },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'alike', phonetic: '[əláik]', meaning: '형 비슷한', example: "Jen and I are twins, but we don't look alike.\n젠과 나는 쌍둥이지만 우리는 서로 닮지 않았다." },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'cash', phonetic: '[kæʃ]', meaning: '명 현금', example: "A: Can I pay with cash? 현금으로 지불해도 되나요?\nB: Yes, you can. It's 50 dollars. 네, 물론이죠. 그것은 50달러입니다." },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'pray', phonetic: '[prei]', meaning: '동 기도하다', example: 'I pray for my family every night.\n나는 나의 가족을 위해 매일 밤 기도한다.' },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'unhappy', phonetic: '[ʌnhǽpi]', meaning: '형 불행한, 기분이 좋지 않은\n[반] happy 형 행복한, 기분이 좋은', example: "A: Ben looks unhappy. What's wrong with him?\n벤이 기분이 좋지 않아 보여. 그에게 무슨 일 있어?\nB: He lost his glasses.\n그는 그의 안경을 잃어버렸어." },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'everybody', phonetic: '[évribɑ̀di]', meaning: '대 모두\n[유] everyone 대 모두', example: 'Everybody should put on his or her seatbelt before the flight.\n비행 전에 모두 안전벨트를 매야 한다.' },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'bowl', phonetic: '[boul]', meaning: '명 (우묵한) 그릇, 통', example: 'Step one: Pour flour into a large bowl.\n1단계: 큰 그릇에 밀가루를 부으세요.' },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'across', phonetic: '[əkrɔ́ːs]', meaning: '전 ~에 걸쳐\n부 건너서', example: 'The library is right across from the bank.\n도서관은 은행 바로 건너편에 있다.' },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'quiz', phonetic: '[kwiz]', meaning: '명 (간단한) 시험, 퀴즈', example: "We'll have a quiz at the end of class.\n우리는 수업 끝 부분에 퀴즈를 볼 거예요." },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'female', phonetic: '[fíːmeil]', meaning: '형 여성의\n[반] male 형 남성의', example: 'She was the first female police officer in the US.\n그녀는 미국의 첫 번째 여성 경찰관이었다.' },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'scared', phonetic: '[skɛərd]', meaning: '형 무서워하는, 겁먹은\n[파] scary 형 무서운\n[영영] frightened or afraid', example: "I don't want a pet. I'm scared of animals.\n나는 애완동물을 원하지 않아. 나는 동물을 무서워하거든." },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'culture', phonetic: '[kʌ́ltʃər]', meaning: '명 문화\n[파] cultural 형 문화의', example: "I'm interested in Asian culture.\n나는 아시아 문화에 관심이 있다." },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'sharp', phonetic: '[ʃɑːrp]', meaning: '형 날카로운', example: "I'm scared of sharks because they have sharp teeth.\n상어는 날카로운 이빨을 가지고 있어서 나는 상어가 무섭다." },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'in trouble', phonetic: '[in trʌ́bl]', meaning: '숙 곤경에 빠진', example: 'Kate helped me when I was in trouble.\n케이트는 내가 곤경에 빠졌을 때 나를 도와주었다.' },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'listen to', phonetic: '[lísn tuː]', meaning: '숙 ~을 듣다', example: 'The girl was listening to music on the bus.\n그 소녀는 버스에서 음악을 듣고 있었다.' },
+        { unit: 'Vocabulary Engine/Unit 18', word: 'not ~ anymore', phonetic: '[nɑt énimɔ̀ːr]', meaning: '숙 더 이상 ~않다', example: 'I bought a smartphone. I do not use my MP3 player anymore.\n나는 스마트폰을 샀다. 나는 더 이상 MP3 플레이어를 사용하지 않는다.' },
+        { unit: 'Vocabulary Engine/Unit 18', word: "on one's own", phonetic: '[ɑn wʌnz oun]', meaning: '숙 혼자 힘으로', example: 'A: I can help you with your homework.\nB: Thanks, but I can do it on my own.\n고마워. 하지만 나 혼자 할 수 있어.' },
+    ],
+};
+
+export const TEXTBOOK_QUIZ_PACKS: TextbookQuizPack[] = [
+    // ==================== UNIT 12 ====================
+    {
+        id: 'tb-u12-checkup',
+        unitId: 'Unit 12',
+        category: 'checkup',
+        title: 'Unit 12 Check Up (교재 p.87)',
+        subtitle: 'Part A 단어·숙어 25문항 + Part B 어구 바꾸기 14문항',
+        badge: '교재 Check Up',
+        questions: [
+            // Part A (01~13 영→한, 14~25 한→영)
+            { id: 'u12-ca-01', section: 'Check Up A · 영→한', numberLabel: '01', kind: 'choice', prompt: 'hope', options: ['바라다, 희망하다', '규칙', '복습하다', '조각'], correctAnswer: '바라다, 희망하다', ttsText: 'hope', relatedWord: 'hope' },
+            { id: 'u12-ca-02', section: 'Check Up A · 영→한', numberLabel: '02', kind: 'choice', prompt: 'soon', options: ['곧, 잠시 후에', '아직, 여전히', '나중에', '어쨌든'], correctAnswer: '곧, 잠시 후에', ttsText: 'soon', relatedWord: 'soon' },
+            { id: 'u12-ca-03', section: 'Check Up A · 영→한', numberLabel: '03', kind: 'choice', prompt: 'straight', options: ['똑바로, 곧은', '쉽게', '두 번', '모든 곳'], correctAnswer: '똑바로, 곧은', ttsText: 'straight', relatedWord: 'straight' },
+            { id: 'u12-ca-04', section: 'Check Up A · 영→한', numberLabel: '04', kind: 'choice', prompt: 'cinema', options: ['영화관, 극장', '접시, 그릇', '좌석, 자리', '옷, 의류'], correctAnswer: '영화관, 극장', ttsText: 'cinema', relatedWord: 'cinema' },
+            { id: 'u12-ca-05', section: 'Check Up A · 영→한', numberLabel: '05', kind: 'choice', prompt: 'weekly', options: ['매주의, 일주일의', '두 배로', '아직', '쉽게'], correctAnswer: '매주의, 일주일의', ttsText: 'weekly', relatedWord: 'weekly' },
+            { id: 'u12-ca-06', section: 'Check Up A · 영→한', numberLabel: '06', kind: 'choice', prompt: 'everywhere', options: ['모든 곳, 어디나', '어쨌든', '곧, 잠시 후에', '~을 향해서'], correctAnswer: '모든 곳, 어디나', ttsText: 'everywhere', relatedWord: 'everywhere' },
+            { id: 'u12-ca-07', section: 'Check Up A · 영→한', numberLabel: '07', kind: 'choice', prompt: 'care', options: ['신경을 쓰다, 관심을 가지다', '복습하다', '끝나다', '바라다'], correctAnswer: '신경을 쓰다, 관심을 가지다', ttsText: 'care', relatedWord: 'care' },
+            { id: 'u12-ca-08', section: 'Check Up A · 영→한', numberLabel: '08', kind: 'choice', prompt: 'yet', options: ['아직', '곧', '나중에', '두 번'], correctAnswer: '아직', ttsText: 'yet', relatedWord: 'yet' },
+            { id: 'u12-ca-09', section: 'Check Up A · 영→한', numberLabel: '09', kind: 'choice', prompt: 'rule', options: ['규칙', '조각', '지구', '좌석'], correctAnswer: '규칙', ttsText: 'rule', relatedWord: 'rule' },
+            { id: 'u12-ca-10', section: 'Check Up A · 영→한', numberLabel: '10', kind: 'choice', prompt: 'piece', options: ['조각, 단편', '접시, 그릇', '규칙', '옷, 의류'], correctAnswer: '조각, 단편', ttsText: 'piece', relatedWord: 'piece' },
+            { id: 'u12-ca-11', section: 'Check Up A · 영→한', numberLabel: '11', kind: 'choice', prompt: 'anyway', options: ['어쨌든', '모든 곳', '여전히', '쉽게'], correctAnswer: '어쨌든', ttsText: 'anyway', relatedWord: 'anyway' },
+            { id: 'u12-ca-12', section: 'Check Up A · 영→한', numberLabel: '12', kind: 'choice', prompt: 'be proud of', options: ['~을 자랑스러워하다', '~할 준비가 되다', '~때문에', '끝나다'], correctAnswer: '~을 자랑스러워하다', ttsText: 'be proud of', relatedWord: 'be proud of' },
+            { id: 'u12-ca-13', section: 'Check Up A · 영→한', numberLabel: '13', kind: 'choice', prompt: 'because of', options: ['~때문에', '~을 향해서', '~을 자랑스러워하다', '끝나다'], correctAnswer: '~때문에', ttsText: 'because of', relatedWord: 'because of' },
+            { id: 'u12-ca-14', section: 'Check Up A · 한→영', numberLabel: '14', kind: 'input', prompt: '접시, 그릇', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'plate', acceptedAnswers: ['plate'], ttsText: 'plate', relatedWord: 'plate' },
+            { id: 'u12-ca-15', section: 'Check Up A · 한→영', numberLabel: '15', kind: 'input', prompt: '지구', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'earth', acceptedAnswers: ['earth'], ttsText: 'earth', relatedWord: 'earth' },
+            { id: 'u12-ca-16', section: 'Check Up A · 한→영', numberLabel: '16', kind: 'input', prompt: '복습하다', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'review', acceptedAnswers: ['review'], ttsText: 'review', relatedWord: 'review' },
+            { id: 'u12-ca-17', section: 'Check Up A · 한→영', numberLabel: '17', kind: 'input', prompt: '쉽게', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'easily', acceptedAnswers: ['easily'], ttsText: 'easily', relatedWord: 'easily' },
+            { id: 'u12-ca-18', section: 'Check Up A · 한→영', numberLabel: '18', kind: 'input', prompt: '좌석, 자리', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'seat', acceptedAnswers: ['seat'], ttsText: 'seat', relatedWord: 'seat' },
+            { id: 'u12-ca-19', section: 'Check Up A · 한→영', numberLabel: '19', kind: 'input', prompt: '옷, 의류', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'clothes', acceptedAnswers: ['clothes'], ttsText: 'clothes', relatedWord: 'clothes' },
+            { id: 'u12-ca-20', section: 'Check Up A · 한→영', numberLabel: '20', kind: 'input', prompt: '두 번, 두 배로', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'twice', acceptedAnswers: ['twice'], ttsText: 'twice', relatedWord: 'twice' },
+            { id: 'u12-ca-21', section: 'Check Up A · 한→영', numberLabel: '21', kind: 'input', prompt: '아직, 여전히', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'still', acceptedAnswers: ['still'], ttsText: 'still', relatedWord: 'still' },
+            { id: 'u12-ca-22', section: 'Check Up A · 한→영', numberLabel: '22', kind: 'input', prompt: '나중에, 후에', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'later', acceptedAnswers: ['later'], ttsText: 'later', relatedWord: 'later' },
+            { id: 'u12-ca-23', section: 'Check Up A · 한→영', numberLabel: '23', kind: 'input', prompt: '~을 향해서', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'toward', acceptedAnswers: ['toward', 'towards'], ttsText: 'toward', relatedWord: 'toward' },
+            { id: 'u12-ca-24', section: 'Check Up A · 한→영', numberLabel: '24', kind: 'input', prompt: '~할 준비가 되다 (숙어)', subPrompt: '영어 숙어를 입력하세요', correctAnswer: 'be ready for', acceptedAnswers: ['be ready for'], ttsText: 'be ready for', relatedWord: 'be ready for' },
+            { id: 'u12-ca-25', section: 'Check Up A · 한→영', numberLabel: '25', kind: 'input', prompt: '끝나다 (숙어)', subPrompt: '영어 숙어를 입력하세요', correctAnswer: 'be over', acceptedAnswers: ['be over'], ttsText: 'be over', relatedWord: 'be over' },
+            // Part B (어구 바꾸기 08~14 빈칸)
+            { id: 'u12-cb-08', section: 'Check Up B · 어구 완성', numberLabel: 'B-08', kind: 'input', prompt: 'learn the [ _____ ]', subPrompt: '규칙을 배우다', correctAnswer: 'rules', acceptedAnswers: ['rules', 'rule'], ttsText: 'learn the rules', relatedWord: 'rule' },
+            { id: 'u12-cb-09', section: 'Check Up B · 어구 완성', numberLabel: 'B-09', kind: 'input', prompt: 'talk [ _____ ]', subPrompt: '나중에 이야기하다', correctAnswer: 'later', acceptedAnswers: ['later'], ttsText: 'talk later', relatedWord: 'later' },
+            { id: 'u12-cb-10', section: 'Check Up B · 어구 완성', numberLabel: 'B-10', kind: 'input', prompt: 'save the [ _____ ]', subPrompt: '지구를 구하다', correctAnswer: 'earth', acceptedAnswers: ['earth'], ttsText: 'save the earth', relatedWord: 'earth' },
+            { id: 'u12-cb-11', section: 'Check Up B · 어구 완성', numberLabel: 'B-11', kind: 'input', prompt: 'a [ _____ ] of cake', subPrompt: '케이크 한 조각', correctAnswer: 'piece', acceptedAnswers: ['piece'], ttsText: 'a piece of cake', relatedWord: 'piece' },
+            { id: 'u12-cb-12', section: 'Check Up B · 어구 완성', numberLabel: 'B-12', kind: 'input', prompt: 'start [ _____ ]', subPrompt: '곧 시작하다', correctAnswer: 'soon', acceptedAnswers: ['soon'], ttsText: 'start soon', relatedWord: 'soon' },
+            { id: 'u12-cb-13', section: 'Check Up B · 어구 완성', numberLabel: 'B-13', kind: 'input', prompt: 'go to the [ _____ ]', subPrompt: '극장에 가다', correctAnswer: 'cinema', acceptedAnswers: ['cinema'], ttsText: 'go to the cinema', relatedWord: 'cinema' },
+            { id: 'u12-cb-14', section: 'Check Up B · 어구 완성', numberLabel: 'B-14', kind: 'input', prompt: '[ _____ ] notes', subPrompt: '노트 필기를 복습하다', correctAnswer: 'review', acceptedAnswers: ['review'], ttsText: 'review notes', relatedWord: 'review' },
+        ],
+    },
+    {
+        id: 'tb-u12-practice',
+        unitId: 'Unit 12',
+        category: 'practice',
+        title: 'Unit 12 Practice (교재 p.88~89)',
+        subtitle: 'Part A 빈칸 고르기 · B 문장 완성 · C 해석 · D 영영풀이 · E 반의어/유의어',
+        badge: '교재 Practice',
+        questions: [
+            // A
+            { id: 'u12-pa-01', section: 'Practice A · 빈칸 고르기', numberLabel: 'A-01', kind: 'choice', prompt: 'Emma lost her puppy. I [ _____ ] she finds it soon.', options: ['review', 'care', 'weekly', 'plate', 'hope'], correctAnswer: 'hope', explanation: 'hope: 바라다, 희망하다', ttsText: 'Emma lost her puppy. I hope she finds it soon.', relatedWord: 'hope' },
+            { id: 'u12-pa-02', section: 'Practice A · 빈칸 고르기', numberLabel: 'A-02', kind: 'choice', prompt: 'How much do you want to pay for the [ _____ ]?', options: ['earth', 'clothes', 'twice', 'rules', 'hope'], correctAnswer: 'clothes', explanation: 'clothes: 옷, 의류', ttsText: 'How much do you want to pay for the clothes?', relatedWord: 'clothes' },
+            { id: 'u12-pa-03', section: 'Practice A · 빈칸 고르기', numberLabel: 'A-03', kind: 'choice', prompt: "James didn't go home yet. He's [ _____ ] at the school.", options: ['yet', 'twice', 'still', 'soon', 'later'], correctAnswer: 'still', explanation: 'still: 아직, 여전히', ttsText: "James didn't go home yet. He's still at the school.", relatedWord: 'still' },
+            { id: 'u12-pa-04', section: 'Practice A · 빈칸 고르기', numberLabel: 'A-04', kind: 'choice', prompt: 'My brother is busy now, so he will help me with my homework [ _____ ].', options: ['yet', 'straight', 'easily', 'later', 'toward'], correctAnswer: 'later', explanation: 'later: 나중에, 후에', ttsText: 'My brother is busy now, so he will help me with my homework later.', relatedWord: 'later' },
+            // B
+            { id: 'u12-pb-01', section: 'Practice B · 문장 완성', numberLabel: 'B-01', kind: 'input', prompt: 'I spent my [ _____ ] allowance on books.', subPrompt: '나는 일주일의 용돈을 책에 썼다.', correctAnswer: 'weekly', acceptedAnswers: ['weekly'], ttsText: 'I spent my weekly allowance on books.', relatedWord: 'weekly' },
+            { id: 'u12-pb-02', section: 'Practice B · 문장 완성', numberLabel: 'B-02', kind: 'input', prompt: 'I always [ _____ ] my textbooks before my exams.', subPrompt: '나는 시험 전에는 항상 교과서를 복습한다.', correctAnswer: 'review', acceptedAnswers: ['review'], ttsText: 'I always review my textbooks before my exams.', relatedWord: 'review' },
+            { id: 'u12-pb-03', section: 'Practice B · 문장 완성', numberLabel: 'B-03', kind: 'input', prompt: 'We [ _____ ] our trip to Europe.', subPrompt: '우리는 유럽으로 여행갈 준비가 되었다. (3단어: are ready for)', correctAnswer: 'are ready for', acceptedAnswers: ['are ready for', 'be ready for'], ttsText: 'We are ready for our trip to Europe.', relatedWord: 'be ready for' },
+            { id: 'u12-pb-04', section: 'Practice B · 문장 완성', numberLabel: 'B-04', kind: 'input', prompt: 'The school picnic was canceled [ _____ ] rain.', subPrompt: '학교 소풍은 비 때문에 취소되었다. (2단어)', correctAnswer: 'because of', acceptedAnswers: ['because of'], ttsText: 'The school picnic was canceled because of rain.', relatedWord: 'because of' },
+            // D (영영 뜻)
+            { id: 'u12-pd-01', section: 'Practice D · 영영 풀이', numberLabel: 'D-01', kind: 'choice', prompt: 'without a curve', subPrompt: '다음 영영 뜻에 해당되는 단어를 보기에서 고르시오.', options: ['rule', 'straight', 'piece'], correctAnswer: 'straight', explanation: 'straight: 곡선이 없는, 곧은', ttsText: 'straight', relatedWord: 'straight' },
+            { id: 'u12-pd-02', section: 'Practice D · 영영 풀이', numberLabel: 'D-02', kind: 'choice', prompt: 'a part that was broken off or cut off', subPrompt: '다음 영영 뜻에 해당되는 단어를 보기에서 고르시오.', options: ['rule', 'straight', 'piece'], correctAnswer: 'piece', explanation: 'piece: 떨어지거나 잘린 조각', ttsText: 'piece', relatedWord: 'piece' },
+            { id: 'u12-pd-03', section: 'Practice D · 영영 풀이', numberLabel: 'D-03', kind: 'choice', prompt: "a statement that tells you what you should or shouldn't do", subPrompt: '다음 영영 뜻에 해당되는 단어를 보기에서 고르시오.', options: ['rule', 'straight', 'piece'], correctAnswer: 'rule', explanation: 'rule: 해야 할 것과 하지 말아야 할 것을 알려주는 규칙', ttsText: 'rule', relatedWord: 'rule' },
+            // E (유의어/반의어)
+            { id: 'u12-pe-01', section: 'Practice E · 유의어/반의어', numberLabel: 'E-01', kind: 'choice', prompt: "Let's meet in front of the [cinema].", subPrompt: '괄호 친 단어의 【유의어】를 보기에서 고르시오.', options: ['difficultly', 'theater', 'curved'], correctAnswer: 'theater', explanation: 'cinema(영화관, 극장)의 유의어는 theater', ttsText: 'theater', relatedWord: 'cinema' },
+            { id: 'u12-pe-02', section: 'Practice E · 유의어/반의어', numberLabel: 'E-02', kind: 'choice', prompt: 'She found the bookstore very [easily].', subPrompt: '괄호 친 단어의 【반의어】를 보기에서 고르시오.', options: ['difficultly', 'theater', 'curved'], correctAnswer: 'difficultly', explanation: 'easily(쉽게)의 반의어는 difficultly(어렵게)', ttsText: 'difficultly', relatedWord: 'easily' },
+            { id: 'u12-pe-03', section: 'Practice E · 유의어/반의어', numberLabel: 'E-03', kind: 'choice', prompt: 'We found the [straight] road toward the lake.', subPrompt: '괄호 친 단어의 【반의어】를 보기에서 고르시오.', options: ['difficultly', 'theater', 'curved'], correctAnswer: 'curved', explanation: 'straight(곧은)의 반의어는 curved(굽은, 곡선의)', ttsText: 'curved', relatedWord: 'straight' },
+            // C (해석 연습)
+            { id: 'u12-pc-01', section: 'Practice C · 문장 해석', numberLabel: 'C-01', kind: 'translate', prompt: 'I go bowling twice a month.', subPrompt: '밑줄(twice)에 유의하여 우리말로 해석해 보세요.', correctAnswer: '나는 한 달에 두 번 볼링을 치러 간다.', ttsText: 'I go bowling twice a month.', relatedWord: 'twice' },
+            { id: 'u12-pc-02', section: 'Practice C · 문장 해석', numberLabel: 'C-02', kind: 'translate', prompt: 'I walked toward my brother on the street.', subPrompt: '밑줄(toward)에 유의하여 우리말로 해석해 보세요.', correctAnswer: '나는 거리에서 내 남동생(형)을 향해 걸어갔다.', ttsText: 'I walked toward my brother on the street.', relatedWord: 'toward' },
+            { id: 'u12-pc-03', section: 'Practice C · 문장 해석', numberLabel: 'C-03', kind: 'translate', prompt: 'I was full, so I left some food on my plate.', subPrompt: '밑줄(plate)에 유의하여 우리말로 해석해 보세요.', correctAnswer: '나는 배가 불러서 접시 위에 음식을 조금 남겼다.', ttsText: 'I was full, so I left some food on my plate.', relatedWord: 'plate' },
+            { id: 'u12-pc-04', section: 'Practice C · 문장 해석', numberLabel: 'C-04', kind: 'translate', prompt: "Catherine helps sick people. I'm proud of her.", subPrompt: '밑줄(proud of)에 유의하여 우리말로 해석해 보세요.', correctAnswer: '캐서린은 아픈 사람들을 돕는다. 나는 그녀가 자랑스럽다.', ttsText: "Catherine helps sick people. I'm proud of her.", relatedWord: 'be proud of' },
+        ],
+    },
+    {
+        id: 'tb-cr2',
+        unitId: 'Unit 12',
+        category: 'chapter-review',
+        title: 'Chapter Review Test 2 (Units 07–12 · p.90~91)',
+        subtitle: '어휘 기출 문제 풀어보기 · 유형 1~4 총 13문항',
+        badge: 'Chapter Review 2',
+        questions: [
+            { id: 'cr2-01', section: '유형 1 · 빈칸에 알맞은 단어 넣기', numberLabel: '01', kind: 'choice', prompt: 'Linda is the party [ _____ ]. She prepared everything for the party.', options: ['host', 'player', 'prison', 'captain', 'neighbor'], correctAnswer: 'host', explanation: '파티의 모든 것을 준비했으므로 host(주최자)가 알맞습니다.', ttsText: 'Linda is the party host. She prepared everything for the party.' },
+            { id: 'cr2-02', section: '유형 1 · 빈칸에 알맞은 단어 넣기', numberLabel: '02', kind: 'choice', prompt: "John didn't [ _____ ] for the presentation, so he's worried about it.", options: ['hope', 'welcome', 'drop', 'understand', 'prepare'], correctAnswer: 'prepare', explanation: 'prepare for: ~을 준비하다. 발표 준비를 못 해서 걱정하고 있다는 문맥입니다.', ttsText: "John didn't prepare for the presentation, so he's worried about it." },
+            { id: 'cr2-03', section: '유형 1 · 보기에서 골라 문장 완성', numberLabel: '03', kind: 'choice', prompt: 'We are [ _____ ] about our new homeroom teacher.', subPrompt: '보기: curious / amazing / famous', options: ['curious', 'amazing', 'famous'], correctAnswer: 'curious', explanation: 'be curious about: ~에 대해 궁금해하다', ttsText: 'We are curious about our new homeroom teacher.' },
+            { id: 'cr2-04', section: '유형 1 · 보기에서 골라 문장 완성', numberLabel: '04', kind: 'choice', prompt: 'Sri Lanka is [ _____ ] for its natural beauty and wildlife.', subPrompt: '보기: curious / amazing / famous', options: ['curious', 'amazing', 'famous'], correctAnswer: 'famous', explanation: 'be famous for: ~로 유명하다', ttsText: 'Sri Lanka is famous for its natural beauty and wildlife.' },
+            { id: 'cr2-05', section: '유형 1 · 보기에서 골라 문장 완성', numberLabel: '05', kind: 'choice', prompt: "The trip to Spain was [ _____ ]. I'll surely go there again.", subPrompt: '보기: curious / amazing / famous', options: ['curious', 'amazing', 'famous'], correctAnswer: 'amazing', explanation: 'amazing: 놀라운, 굉장한', ttsText: "The trip to Spain was amazing. I'll surely go there again." },
+            { id: 'cr2-06', section: '유형 2 · 표현과 해석 파악하기', numberLabel: '06', kind: 'choice', prompt: '다음 표현에 대한 해석이 【틀린】 것은?', options: ['weekly allowance: 일주일의 용돈', 'miss a party: 파티에 참석하다', 'interesting events: 흥미로운 행사들', 'go to the movies: 영화를 보러 가다', 'pour some milk into a glass: 유리잔에 우유를 따르다'], correctAnswer: 'miss a party: 파티에 참석하다', explanation: 'miss a party는 "파티를 놓치다/빠지다"라는 뜻입니다.' },
+            { id: 'cr2-07', section: '유형 2 · 표현과 해석 파악하기', numberLabel: '07', kind: 'choice', prompt: '다음 문장의 밑줄 친 부분의 해석이 【틀린】 것은?', options: ["I'll [pick up] the pencil. → 줍다", 'I like cartoons [as well as] novels. → ~뿐만 아니라', 'Sally [is going to] give a scarf to Julie tonight. → ~할 예정이다', "I didn't like math [at first], but now it's my favorite subject. → 첫 번째로", 'The market is [between] the flower shop and the post office. → 사이에'], correctAnswer: "I didn't like math [at first], but now it's my favorite subject. → 첫 번째로", explanation: 'at first는 "처음에는"이라는 뜻입니다.' },
+            { id: 'cr2-08', section: '유형 3 · 영영 뜻 파악하기', numberLabel: '08', kind: 'choice', prompt: 'a strong want or desire to do something', subPrompt: '다음 영영 풀이에 해당하는 단어를 고르시오.', options: ['will', 'board', 'basement', 'award', 'plate'], correctAnswer: 'will', explanation: 'will(명사): 무언가를 하려는 강한 의지' },
+            { id: 'cr2-09', section: '유형 3 · 영영 뜻 파악하기', numberLabel: '09', kind: 'choice', prompt: 'to be unable to find something', subPrompt: '다음 영영 풀이에 해당하는 단어를 고르시오.', options: ['mean', 'believe', 'accept', 'lose', 'download'], correctAnswer: 'lose', explanation: 'lose: 잃어버리다, 찾지 못하다' },
+            { id: 'cr2-10', section: '유형 3 · 영영 뜻 파악하기', numberLabel: '10', kind: 'choice', prompt: '다음 단어의 영영 뜻풀이가 【잘못된】 것은?', options: ['homeless: not having a place to live', 'bake: to get pleasure from something', 'dream: an event that you experience in your mind while sleeping', "rule: a statement that tells you what you should or shouldn't do", 'disappointed: upset or unhappy because something you hoped for did not happen'], correctAnswer: 'bake: to get pleasure from something', explanation: 'to get pleasure from something은 enjoy(즐기다)의 뜻풀이입니다. bake는 "굽다"입니다.' },
+            { id: 'cr2-11', section: '유형 4 · 단어의 관계 파악하기', numberLabel: '11', kind: 'choice', prompt: '[ coat · dress · shorts · blouse ]', subPrompt: '다음의 어휘들과 관계 있는 항목은?', options: ['vegetables', 'shapes', 'animals', 'months', 'clothes'], correctAnswer: 'clothes', explanation: '코트, 드레스, 반바지, 블라우스는 모두 clothes(옷, 의류)에 속합니다.' },
+            { id: 'cr2-12', section: '유형 4 · 단어의 관계 파악하기', numberLabel: '12', kind: 'choice', prompt: '다음 중 짝지어진 관계가 나머지 넷과 【다른】 것은?', options: ['dangerous – safe', 'movie – film', 'remember – forget', 'finish – start', 'different – same'], correctAnswer: 'movie – film', explanation: 'movie – film만 유의어 관계이고, 나머지 넷은 모두 반의어 관계입니다.' },
+            { id: 'cr2-13', section: '유형 4 · 단어의 관계 파악하기', numberLabel: '13', kind: 'choice', prompt: '다음 중 서로 비슷한 단어(유의어)로 연결되지 【않은】 것은?', options: ['reuse – recycle', 'elder – older', 'cinema – theater', 'easily – difficultly', 'used – secondhand'], correctAnswer: 'easily – difficultly', explanation: 'easily(쉽게)와 difficultly(어렵게)는 서로 반의어 관계입니다.' },
+        ],
+    },
+
+    // ==================== UNIT 13 ====================
+    {
+        id: 'tb-u13-checkup',
+        unitId: 'Unit 13',
+        category: 'checkup',
+        title: 'Unit 13 Check Up (교재 p.97)',
+        subtitle: 'Part A 단어·숙어 25문항 + Part B 어구 바꾸기 7문항',
+        badge: '교재 Check Up',
+        questions: [
+            { id: 'u13-ca-01', section: 'Check Up A · 영→한', numberLabel: '01', kind: 'choice', prompt: 'sound', options: ['~인 것 같다, 소리', '성적', '순간', '전통'], correctAnswer: '~인 것 같다, 소리', ttsText: 'sound', relatedWord: 'sound' },
+            { id: 'u13-ca-02', section: 'Check Up A · 영→한', numberLabel: '02', kind: 'choice', prompt: 'mistake', options: ['실수', '문제', '결과', '자연'], correctAnswer: '실수', ttsText: 'mistake', relatedWord: 'mistake' },
+            { id: 'u13-ca-03', section: 'Check Up A · 영→한', numberLabel: '03', kind: 'choice', prompt: 'princess', options: ['공주', '사람, 개인', '불가사리', '소설'], correctAnswer: '공주', ttsText: 'princess', relatedWord: 'princess' },
+            { id: 'u13-ca-04', section: 'Check Up A · 영→한', numberLabel: '04', kind: 'choice', prompt: 'exercise', options: ['운동하다', '청소하다', '확인하다', '울리다'], correctAnswer: '운동하다', ttsText: 'exercise', relatedWord: 'exercise' },
+            { id: 'u13-ca-05', section: 'Check Up A · 영→한', numberLabel: '05', kind: 'choice', prompt: 'problem', options: ['문제', '실수', '스트레스', '결과'], correctAnswer: '문제', ttsText: 'problem', relatedWord: 'problem' },
+            { id: 'u13-ca-06', section: 'Check Up A · 영→한', numberLabel: '06', kind: 'choice', prompt: 'result', options: ['결과', '성적', '순간', '전통'], correctAnswer: '결과', ttsText: 'result', relatedWord: 'result' },
+            { id: 'u13-ca-07', section: 'Check Up A · 영→한', numberLabel: '07', kind: 'choice', prompt: 'sauce', options: ['소스, 양념', '기타', '섬', '소설'], correctAnswer: '소스, 양념', ttsText: 'sauce', relatedWord: 'sauce' },
+            { id: 'u13-ca-08', section: 'Check Up A · 영→한', numberLabel: '08', kind: 'choice', prompt: 'hard', options: ['어려운, 힘껏', '여기(에)', '뻗다', '울리다'], correctAnswer: '어려운, 힘껏', ttsText: 'hard', relatedWord: 'hard' },
+            { id: 'u13-ca-09', section: 'Check Up A · 영→한', numberLabel: '09', kind: 'choice', prompt: 'grade', options: ['성적, 성적을 매기다', '결과', '문제', '전통'], correctAnswer: '성적, 성적을 매기다', ttsText: 'grade', relatedWord: 'grade' },
+            { id: 'u13-ca-10', section: 'Check Up A · 영→한', numberLabel: '10', kind: 'choice', prompt: 'moment', options: ['순간', '자연', '실수', '섬'], correctAnswer: '순간', ttsText: 'moment', relatedWord: 'moment' },
+            { id: 'u13-ca-11', section: 'Check Up A · 영→한', numberLabel: '11', kind: 'choice', prompt: 'starfish', options: ['불가사리', '공주', '기타', '반지'], correctAnswer: '불가사리', ttsText: 'starfish', relatedWord: 'starfish' },
+            { id: 'u13-ca-12', section: 'Check Up A · 영→한', numberLabel: '12', kind: 'choice', prompt: 'check out', options: ['확인하다', '청소하다', '조각으로 자르다', 'A와 B 둘 다'], correctAnswer: '확인하다', ttsText: 'check out', relatedWord: 'check out' },
+            { id: 'u13-ca-13', section: 'Check Up A · 영→한', numberLabel: '13', kind: 'choice', prompt: 'clean up', options: ['청소하다', '확인하다', '운동하다', '조각으로 자르다'], correctAnswer: '청소하다', ttsText: 'clean up', relatedWord: 'clean up' },
+            { id: 'u13-ca-14', section: 'Check Up A · 한→영', numberLabel: '14', kind: 'input', prompt: '울리다, 반지', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'ring', acceptedAnswers: ['ring'], ttsText: 'ring', relatedWord: 'ring' },
+            { id: 'u13-ca-15', section: 'Check Up A · 한→영', numberLabel: '15', kind: 'input', prompt: '뻗다, 늘이다', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'stretch', acceptedAnswers: ['stretch'], ttsText: 'stretch', relatedWord: 'stretch' },
+            { id: 'u13-ca-16', section: 'Check Up A · 한→영', numberLabel: '16', kind: 'input', prompt: '사람, 개인', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'person', acceptedAnswers: ['person'], ttsText: 'person', relatedWord: 'person' },
+            { id: 'u13-ca-17', section: 'Check Up A · 한→영', numberLabel: '17', kind: 'input', prompt: '기타', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'guitar', acceptedAnswers: ['guitar'], ttsText: 'guitar', relatedWord: 'guitar' },
+            { id: 'u13-ca-18', section: 'Check Up A · 한→영', numberLabel: '18', kind: 'input', prompt: '여기(에)', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'here', acceptedAnswers: ['here'], ttsText: 'here', relatedWord: 'here' },
+            { id: 'u13-ca-19', section: 'Check Up A · 한→영', numberLabel: '19', kind: 'input', prompt: '스트레스', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'stress', acceptedAnswers: ['stress'], ttsText: 'stress', relatedWord: 'stress' },
+            { id: 'u13-ca-20', section: 'Check Up A · 한→영', numberLabel: '20', kind: 'input', prompt: '섬', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'island', acceptedAnswers: ['island'], ttsText: 'island', relatedWord: 'island' },
+            { id: 'u13-ca-21', section: 'Check Up A · 한→영', numberLabel: '21', kind: 'input', prompt: '소설', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'novel', acceptedAnswers: ['novel'], ttsText: 'novel', relatedWord: 'novel' },
+            { id: 'u13-ca-22', section: 'Check Up A · 한→영', numberLabel: '22', kind: 'input', prompt: '전통', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'tradition', acceptedAnswers: ['tradition'], ttsText: 'tradition', relatedWord: 'tradition' },
+            { id: 'u13-ca-23', section: 'Check Up A · 한→영', numberLabel: '23', kind: 'input', prompt: '자연', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'nature', acceptedAnswers: ['nature'], ttsText: 'nature', relatedWord: 'nature' },
+            { id: 'u13-ca-24', section: 'Check Up A · 한→영', numberLabel: '24', kind: 'input', prompt: 'A와 B 둘 다 (숙어)', subPrompt: '영어 숙어를 입력하세요', correctAnswer: 'both A and B', acceptedAnswers: ['both a and b', 'both and'], ttsText: 'both A and B', relatedWord: 'both A and B' },
+            { id: 'u13-ca-25', section: 'Check Up A · 한→영', numberLabel: '25', kind: 'input', prompt: '조각으로 자르다 (숙어)', subPrompt: '영어 숙어를 입력하세요', correctAnswer: 'cut into pieces', acceptedAnswers: ['cut into pieces'], ttsText: 'cut into pieces', relatedWord: 'cut into pieces' },
+            // Part B
+            { id: 'u13-cb-08', section: 'Check Up B · 어구 완성', numberLabel: 'B-08', kind: 'input', prompt: 'too much [ _____ ]', subPrompt: '너무 많은 스트레스', correctAnswer: 'stress', acceptedAnswers: ['stress'], ttsText: 'too much stress', relatedWord: 'stress' },
+            { id: 'u13-cb-09', section: 'Check Up B · 어구 완성', numberLabel: 'B-09', kind: 'input', prompt: 'practice the [ _____ ]', subPrompt: '기타를 연습하다', correctAnswer: 'guitar', acceptedAnswers: ['guitar'], ttsText: 'practice the guitar', relatedWord: 'guitar' },
+            { id: 'u13-cb-10', section: 'Check Up B · 어구 완성', numberLabel: 'B-10', kind: 'input', prompt: 'make a [ _____ ]', subPrompt: '실수하다', correctAnswer: 'mistake', acceptedAnswers: ['mistake'], ttsText: 'make a mistake', relatedWord: 'mistake' },
+            { id: 'u13-cb-11', section: 'Check Up B · 어구 완성', numberLabel: 'B-11', kind: 'input', prompt: 'tomato [ _____ ]', subPrompt: '토마토 소스', correctAnswer: 'sauce', acceptedAnswers: ['sauce'], ttsText: 'tomato sauce', relatedWord: 'sauce' },
+            { id: 'u13-cb-12', section: 'Check Up B · 어구 완성', numberLabel: 'B-12', kind: 'input', prompt: 'a bank near [ _____ ]', subPrompt: '이 근처 은행', correctAnswer: 'here', acceptedAnswers: ['here'], ttsText: 'a bank near here', relatedWord: 'here' },
+            { id: 'u13-cb-13', section: 'Check Up B · 어구 완성', numberLabel: 'B-13', kind: 'input', prompt: 'the beautiful [ _____ ]', subPrompt: '아름다운 자연', correctAnswer: 'nature', acceptedAnswers: ['nature'], ttsText: 'the beautiful nature', relatedWord: 'nature' },
+            { id: 'u13-cb-14', section: 'Check Up B · 어구 완성', numberLabel: 'B-14', kind: 'input', prompt: 'an honest [ _____ ]', subPrompt: '정직한 사람', correctAnswer: 'person', acceptedAnswers: ['person'], ttsText: 'an honest person', relatedWord: 'person' },
+        ],
+    },
+    {
+        id: 'tb-u13-practice',
+        unitId: 'Unit 13',
+        category: 'practice',
+        title: 'Unit 13 Practice (교재 p.98~99)',
+        subtitle: 'Part A 빈칸 고르기 · B 문장 완성 · C 해석 · D 영영풀이 · E 반의어/유의어',
+        badge: '교재 Practice',
+        questions: [
+            { id: 'u13-pa-01', section: 'Practice A · 빈칸 고르기', numberLabel: 'A-01', kind: 'choice', prompt: 'David is a nice [ _____ ]. He is kind to everyone.', options: ['person', 'sound', 'problem', 'mistake', 'tradition'], correctAnswer: 'person', explanation: 'person: 사람', ttsText: 'David is a nice person. He is kind to everyone.', relatedWord: 'person' },
+            { id: 'u13-pa-02', section: 'Practice A · 빈칸 고르기', numberLabel: 'A-02', kind: 'choice', prompt: 'I am happy with my test [ _____ ].', options: ['island', 'starfish', 'guitar', 'ring', 'result'], correctAnswer: 'result', explanation: 'test result: 시험 결과', ttsText: 'I am happy with my test result.', relatedWord: 'result' },
+            { id: 'u13-pa-03', section: 'Practice A · 빈칸 고르기', numberLabel: 'A-03', kind: 'choice', prompt: 'Charles Dickens wrote the [ _____ ] Oliver Twist.', options: ['grade', 'novel', 'nature', 'mistake', 'moment'], correctAnswer: 'novel', explanation: 'novel: 소설', ttsText: 'Charles Dickens wrote the novel Oliver Twist.', relatedWord: 'novel' },
+            { id: 'u13-pa-04', section: 'Practice A · 빈칸 고르기', numberLabel: 'A-04', kind: 'choice', prompt: 'Add more cream [ _____ ] to the spaghetti.', options: ['princess', 'problem', 'starfish', 'sauce', 'stress'], correctAnswer: 'sauce', explanation: 'cream sauce: 크림 소스', ttsText: 'Add more cream sauce to the spaghetti.', relatedWord: 'sauce' },
+            { id: 'u13-pb-01', section: 'Practice B · 문장 완성', numberLabel: 'B-01', kind: 'input', prompt: 'The project gives us a lot of [ _____ ].', subPrompt: '그 과제는 우리에게 많은 스트레스를 준다.', correctAnswer: 'stress', acceptedAnswers: ['stress'], ttsText: 'The project gives us a lot of stress.', relatedWord: 'stress' },
+            { id: 'u13-pb-02', section: 'Practice B · 문장 완성', numberLabel: 'B-02', kind: 'input', prompt: 'Katie will study hard to get good [ _____ ](e)s.', subPrompt: '케이티는 좋은 성적을 받기 위해 열심히 공부할 것이다.', correctAnswer: 'grades', acceptedAnswers: ['grades', 'grade'], ttsText: 'Katie will study hard to get good grades.', relatedWord: 'grade' },
+            { id: 'u13-pb-03', section: 'Practice B · 문장 완성', numberLabel: 'B-03', kind: 'input', prompt: 'I like [ _____ ] spring [ _____ ] fall.', subPrompt: '나는 봄과 가을 둘 다 좋다. (두 단어를 띄어쓰기로 입력)', correctAnswer: 'both and', acceptedAnswers: ['both and', 'both, and'], ttsText: 'I like both spring and fall.', relatedWord: 'both A and B' },
+            { id: 'u13-pb-04', section: 'Practice B · 문장 완성', numberLabel: 'B-04', kind: 'input', prompt: 'Tom had breakfast and [ _____ ] the kitchen.', subPrompt: '톰은 아침 식사를 하고 부엌을 청소했다. (과거형 2단어)', correctAnswer: 'cleaned up', acceptedAnswers: ['cleaned up', 'clean up'], ttsText: 'Tom had breakfast and cleaned up the kitchen.', relatedWord: 'clean up' },
+            { id: 'u13-pd-01', section: 'Practice D · 영영 풀이', numberLabel: 'D-01', kind: 'choice', prompt: 'a piece of land that is surrounded by water', subPrompt: '다음 영영 뜻에 해당되는 단어를 보기에서 고르시오.', options: ['tradition', 'stretch', 'island'], correctAnswer: 'island', explanation: 'island: 물로 둘러싸인 땅(섬)', ttsText: 'island', relatedWord: 'island' },
+            { id: 'u13-pd-02', section: 'Practice D · 영영 풀이', numberLabel: 'D-02', kind: 'choice', prompt: 'a very old belief, custom, or way of doing something', subPrompt: '다음 영영 뜻에 해당되는 단어를 보기에서 고르시오.', options: ['tradition', 'stretch', 'island'], correctAnswer: 'tradition', explanation: 'tradition: 아주 오래된 믿음, 관습, 방식(전통)', ttsText: 'tradition', relatedWord: 'tradition' },
+            { id: 'u13-pd-03', section: 'Practice D · 영영 풀이', numberLabel: 'D-03', kind: 'choice', prompt: 'to pull something to make it wider, looser, or longer', subPrompt: '다음 영영 뜻에 해당되는 단어를 보기에서 고르시오.', options: ['tradition', 'stretch', 'island'], correctAnswer: 'stretch', explanation: 'stretch: 더 넓거나 길게 당겨 늘이다', ttsText: 'stretch', relatedWord: 'stretch' },
+            { id: 'u13-pe-01', section: 'Practice E · 유의어/반의어', numberLabel: 'E-01', kind: 'choice', prompt: "This history book is very [hard]. I can't read it.", subPrompt: '괄호 친 단어의 【반의어】를 보기에서 고르시오.', options: ['custom', 'there', 'easy'], correctAnswer: 'easy', explanation: 'hard(어려운)의 반의어는 easy(쉬운)', ttsText: 'easy', relatedWord: 'hard' },
+            { id: 'u13-pe-02', section: 'Practice E · 유의어/반의어', numberLabel: 'E-02', kind: 'choice', prompt: 'Excuse me. Is there a post office around [here]?', subPrompt: '괄호 친 단어의 【반의어】를 보기에서 고르시오.', options: ['custom', 'there', 'easy'], correctAnswer: 'there', explanation: 'here(여기)의 반의어는 there(저기)', ttsText: 'there', relatedWord: 'here' },
+            { id: 'u13-pe-03', section: 'Practice E · 유의어/반의어', numberLabel: 'E-03', kind: 'choice', prompt: 'My family has a [tradition] of gathering once a month.', subPrompt: '괄호 친 단어의 【유의어】를 보기에서 고르시오.', options: ['custom', 'there', 'easy'], correctAnswer: 'custom', explanation: 'tradition(전통)의 유의어는 custom(관습, 전통)', ttsText: 'custom', relatedWord: 'tradition' },
+            { id: 'u13-pc-01', section: 'Practice C · 문장 해석', numberLabel: 'C-01', kind: 'translate', prompt: 'He made a terrible mistake on the exam.', subPrompt: '밑줄(mistake)에 유의하여 우리말로 해석해 보세요.', correctAnswer: '그는 시험에서 끔찍한 실수를 했다.', ttsText: 'He made a terrible mistake on the exam.', relatedWord: 'mistake' },
+            { id: 'u13-pc-02', section: 'Practice C · 문장 해석', numberLabel: 'C-02', kind: 'translate', prompt: 'Christine practices the guitar twice a week.', subPrompt: '밑줄(guitar)에 유의하여 우리말로 해석해 보세요.', correctAnswer: '크리스틴은 일주일에 두 번 기타를 연습한다.', ttsText: 'Christine practices the guitar twice a week.', relatedWord: 'guitar' },
+            { id: 'u13-pc-03', section: 'Practice C · 문장 해석', numberLabel: 'C-03', kind: 'translate', prompt: 'We enjoyed the beautiful nature on the mountain.', subPrompt: '밑줄(nature)에 유의하여 우리말로 해석해 보세요.', correctAnswer: '우리는 산에서 아름다운 자연을 즐겼다.', ttsText: 'We enjoyed the beautiful nature on the mountain.', relatedWord: 'nature' },
+            { id: 'u13-pc-04', section: 'Practice C · 문장 해석', numberLabel: 'C-04', kind: 'translate', prompt: 'Can you cut the tomato into pieces?', subPrompt: '밑줄(cut ~ into pieces)에 유의하여 우리말로 해석해 보세요.', correctAnswer: '토마토를 여러 조각으로 잘라주겠니?', ttsText: 'Can you cut the tomato into pieces?', relatedWord: 'cut into pieces' },
+        ],
+    },
+
+    // ==================== UNIT 18 ====================
+    {
+        id: 'tb-u18-checkup',
+        unitId: 'Unit 18',
+        category: 'checkup',
+        title: 'Unit 18 Check Up (교재 p.127)',
+        subtitle: 'Part A 단어·숙어 25문항 + Part B 어구 바꾸기 7문항',
+        badge: '교재 Check Up',
+        questions: [
+            { id: 'u18-ca-01', section: 'Check Up A · 영→한', numberLabel: '01', kind: 'choice', prompt: 'often', options: ['자주', '비슷한', '모두', '잠깐'], correctAnswer: '자주', ttsText: 'often', relatedWord: 'often' },
+            { id: 'u18-ca-02', section: 'Check Up A · 영→한', numberLabel: '02', kind: 'choice', prompt: 'sharp', options: ['날카로운', '예의 바른', '무서워하는', '불행한'], correctAnswer: '날카로운', ttsText: 'sharp', relatedWord: 'sharp' },
+            { id: 'u18-ca-03', section: 'Check Up A · 영→한', numberLabel: '03', kind: 'choice', prompt: 'across', options: ['~에 걸쳐, 건너서', '자주', '아무것도 (~않다)', '혼자 힘으로'], correctAnswer: '~에 걸쳐, 건너서', ttsText: 'across', relatedWord: 'across' },
+            { id: 'u18-ca-04', section: 'Check Up A · 영→한', numberLabel: '04', kind: 'choice', prompt: 'market', options: ['시장', '문화', '계절', '현금'], correctAnswer: '시장', ttsText: 'market', relatedWord: 'market' },
+            { id: 'u18-ca-05', section: 'Check Up A · 영→한', numberLabel: '05', kind: 'choice', prompt: 'nothing', options: ['아무것도 (~않다)', '모두', '애완동물', '그릇'], correctAnswer: '아무것도 (~않다)', ttsText: 'nothing', relatedWord: 'nothing' },
+            { id: 'u18-ca-06', section: 'Check Up A · 영→한', numberLabel: '06', kind: 'choice', prompt: 'unhappy', options: ['불행한, 기분이 좋지 않은', '예의 바른', '비슷한', '날카로운'], correctAnswer: '불행한, 기분이 좋지 않은', ttsText: 'unhappy', relatedWord: 'unhappy' },
+            { id: 'u18-ca-07', section: 'Check Up A · 영→한', numberLabel: '07', kind: 'choice', prompt: 'pray', options: ['기도하다', '냄새가 나다', '맛이 나다', '~을 듣다'], correctAnswer: '기도하다', ttsText: 'pray', relatedWord: 'pray' },
+            { id: 'u18-ca-08', section: 'Check Up A · 영→한', numberLabel: '08', kind: 'choice', prompt: 'alike', options: ['비슷한', '여성의', '날카로운', '무서워하는'], correctAnswer: '비슷한', ttsText: 'alike', relatedWord: 'alike' },
+            { id: 'u18-ca-09', section: 'Check Up A · 영→한', numberLabel: '09', kind: 'choice', prompt: 'bowl', options: ['(우묵한) 그릇, 통', '시장', '퀴즈', '현금'], correctAnswer: '(우묵한) 그릇, 통', ttsText: 'bowl', relatedWord: 'bowl' },
+            { id: 'u18-ca-10', section: 'Check Up A · 영→한', numberLabel: '10', kind: 'choice', prompt: 'scared', options: ['무서워하는, 겁먹은', '예의 바른', '날카로운', '비슷한'], correctAnswer: '무서워하는, 겁먹은', ttsText: 'scared', relatedWord: 'scared' },
+            { id: 'u18-ca-11', section: 'Check Up A · 영→한', numberLabel: '11', kind: 'choice', prompt: 'smell', options: ['냄새가 나다', '맛이 나다', '기도하다', '~을 듣다'], correctAnswer: '냄새가 나다', ttsText: 'smell', relatedWord: 'smell' },
+            { id: 'u18-ca-12', section: 'Check Up A · 영→한', numberLabel: '12', kind: 'choice', prompt: "on one's own", options: ['혼자 힘으로', '곤경에 빠진', '더 이상 ~않다', '~을 듣다'], correctAnswer: '혼자 힘으로', ttsText: "on one's own", relatedWord: "on one's own" },
+            { id: 'u18-ca-13', section: 'Check Up A · 영→한', numberLabel: '13', kind: 'choice', prompt: 'in trouble', options: ['곤경에 빠진', '혼자 힘으로', '더 이상 ~않다', '~에 걸쳐'], correctAnswer: '곤경에 빠진', ttsText: 'in trouble', relatedWord: 'in trouble' },
+            { id: 'u18-ca-14', section: 'Check Up A · 한→영', numberLabel: '14', kind: 'input', prompt: '계절', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'season', acceptedAnswers: ['season'], ttsText: 'season', relatedWord: 'season' },
+            { id: 'u18-ca-15', section: 'Check Up A · 한→영', numberLabel: '15', kind: 'input', prompt: '~ 맛이 나다', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'taste', acceptedAnswers: ['taste'], ttsText: 'taste', relatedWord: 'taste' },
+            { id: 'u18-ca-16', section: 'Check Up A · 한→영', numberLabel: '16', kind: 'input', prompt: '현금', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'cash', acceptedAnswers: ['cash'], ttsText: 'cash', relatedWord: 'cash' },
+            { id: 'u18-ca-17', section: 'Check Up A · 한→영', numberLabel: '17', kind: 'input', prompt: '애완동물', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'pet', acceptedAnswers: ['pet'], ttsText: 'pet', relatedWord: 'pet' },
+            { id: 'u18-ca-18', section: 'Check Up A · 한→영', numberLabel: '18', kind: 'input', prompt: '모두', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'everybody', acceptedAnswers: ['everybody', 'everyone'], ttsText: 'everybody', relatedWord: 'everybody' },
+            { id: 'u18-ca-19', section: 'Check Up A · 한→영', numberLabel: '19', kind: 'input', prompt: '(간단한) 시험, 퀴즈', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'quiz', acceptedAnswers: ['quiz'], ttsText: 'quiz', relatedWord: 'quiz' },
+            { id: 'u18-ca-20', section: 'Check Up A · 한→영', numberLabel: '20', kind: 'input', prompt: '예의 바른, 공손한', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'polite', acceptedAnswers: ['polite'], ttsText: 'polite', relatedWord: 'polite' },
+            { id: 'u18-ca-21', section: 'Check Up A · 한→영', numberLabel: '21', kind: 'input', prompt: '(시간 단위) 분, 잠깐', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'minute', acceptedAnswers: ['minute'], ttsText: 'minute', relatedWord: 'minute' },
+            { id: 'u18-ca-22', section: 'Check Up A · 한→영', numberLabel: '22', kind: 'input', prompt: '여성의', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'female', acceptedAnswers: ['female'], ttsText: 'female', relatedWord: 'female' },
+            { id: 'u18-ca-23', section: 'Check Up A · 한→영', numberLabel: '23', kind: 'input', prompt: '문화', subPrompt: '영어 단어를 입력하세요', correctAnswer: 'culture', acceptedAnswers: ['culture'], ttsText: 'culture', relatedWord: 'culture' },
+            { id: 'u18-ca-24', section: 'Check Up A · 한→영', numberLabel: '24', kind: 'input', prompt: '더 이상 ~않다 (숙어)', subPrompt: '영어 숙어를 입력하세요', correctAnswer: 'not ~ anymore', acceptedAnswers: ['not ~ anymore', 'not anymore'], ttsText: 'not anymore', relatedWord: 'not ~ anymore' },
+            { id: 'u18-ca-25', section: 'Check Up A · 한→영', numberLabel: '25', kind: 'input', prompt: '~을 듣다 (숙어)', subPrompt: '영어 숙어를 입력하세요', correctAnswer: 'listen to', acceptedAnswers: ['listen to'], ttsText: 'listen to', relatedWord: 'listen to' },
+            // Part B
+            { id: 'u18-cb-08', section: 'Check Up B · 어구 완성', numberLabel: 'B-08', kind: 'input', prompt: '[ _____ ] from the bank', subPrompt: '은행 건너편에', correctAnswer: 'across', acceptedAnswers: ['across'], ttsText: 'across from the bank', relatedWord: 'across' },
+            { id: 'u18-cb-09', section: 'Check Up B · 어구 완성', numberLabel: 'B-09', kind: 'input', prompt: 'pay with [ _____ ]', subPrompt: '현금으로 지불하다', correctAnswer: 'cash', acceptedAnswers: ['cash'], ttsText: 'pay with cash', relatedWord: 'cash' },
+            { id: 'u18-cb-10', section: 'Check Up B · 어구 완성', numberLabel: 'B-10', kind: 'input', prompt: 'have a [ _____ ]', subPrompt: '퀴즈를 보다', correctAnswer: 'quiz', acceptedAnswers: ['quiz'], ttsText: 'have a quiz', relatedWord: 'quiz' },
+            { id: 'u18-cb-11', section: 'Check Up B · 어구 완성', numberLabel: 'B-11', kind: 'input', prompt: '[ _____ ] good', subPrompt: '맛있다', correctAnswer: 'taste', acceptedAnswers: ['taste'], ttsText: 'taste good', relatedWord: 'taste' },
+            { id: 'u18-cb-12', section: 'Check Up B · 어구 완성', numberLabel: 'B-12', kind: 'input', prompt: 'look [ _____ ]', subPrompt: '닮다', correctAnswer: 'alike', acceptedAnswers: ['alike'], ttsText: 'look alike', relatedWord: 'alike' },
+            { id: 'u18-cb-13', section: 'Check Up B · 어구 완성', numberLabel: 'B-13', kind: 'input', prompt: 'a [ _____ ] police officer', subPrompt: '여성 경찰관', correctAnswer: 'female', acceptedAnswers: ['female'], ttsText: 'a female police officer', relatedWord: 'female' },
+            { id: 'u18-cb-14', section: 'Check Up B · 어구 완성', numberLabel: 'B-14', kind: 'input', prompt: 'at the [ _____ ]', subPrompt: '시장에서', correctAnswer: 'market', acceptedAnswers: ['market'], ttsText: 'at the market', relatedWord: 'market' },
+        ],
+    },
+    {
+        id: 'tb-u18-practice',
+        unitId: 'Unit 18',
+        category: 'practice',
+        title: 'Unit 18 Practice (교재 p.128~129)',
+        subtitle: 'Part A 빈칸 고르기 · B 문장 완성 · C 해석 · D 영영풀이 · E 반의어/유의어',
+        badge: '교재 Practice',
+        questions: [
+            { id: 'u18-pa-01', section: 'Practice A · 빈칸 고르기', numberLabel: 'A-01', kind: 'choice', prompt: "Jessica's favorite [ _____ ] is fall.", options: ['season', 'nothing', 'pet', 'minute', 'market'], correctAnswer: 'season', explanation: 'season: 계절', ttsText: "Jessica's favorite season is fall.", relatedWord: 'season' },
+            { id: 'u18-pa-02', section: 'Practice A · 빈칸 고르기', numberLabel: 'A-02', kind: 'choice', prompt: "The curry [ _____ ](e)s good, but it's a little spicy.", options: ['pray', 'taste', 'sharp', 'bowl', 'minute'], correctAnswer: 'taste', explanation: 'taste good: 맛이 좋다', ttsText: "The curry tastes good, but it's a little spicy.", relatedWord: 'taste' },
+            { id: 'u18-pa-03', section: 'Practice A · 빈칸 고르기', numberLabel: 'A-03', kind: 'choice', prompt: 'We had a [ _____ ] at the beginning of class.', options: ['culture', 'bowl', 'season', 'pet', 'quiz'], correctAnswer: 'quiz', explanation: 'have a quiz: 퀴즈(시험)를 보다', ttsText: 'We had a quiz at the beginning of class.', relatedWord: 'quiz' },
+            { id: 'u18-pa-04', section: 'Practice A · 빈칸 고르기', numberLabel: 'A-04', kind: 'choice', prompt: "I'll [ _____ ] for you and your family tonight.", options: ['taste', 'smell', 'listen', 'pray', 'alike'], correctAnswer: 'pray', explanation: 'pray for: ~를 위해 기도하다', ttsText: "I'll pray for you and your family tonight.", relatedWord: 'pray' },
+            { id: 'u18-pb-01', section: 'Practice B · 문장 완성', numberLabel: 'B-01', kind: 'input', prompt: 'Put water and flour in a large [ _____ ].', subPrompt: '큰 그릇에 물과 밀가루를 넣으세요.', correctAnswer: 'bowl', acceptedAnswers: ['bowl'], ttsText: 'Put water and flour in a large bowl.', relatedWord: 'bowl' },
+            { id: 'u18-pb-02', section: 'Practice B · 문장 완성', numberLabel: 'B-02', kind: 'input', prompt: "I'll take this belt. Can I pay with [ _____ ]?", subPrompt: '이 벨트를 살게요. 현금으로 지불해도 되나요?', correctAnswer: 'cash', acceptedAnswers: ['cash'], ttsText: "I'll take this belt. Can I pay with cash?", relatedWord: 'cash' },
+            { id: 'u18-pb-03', section: 'Practice B · 문장 완성', numberLabel: 'B-03', kind: 'input', prompt: 'Joanne does [ _____ ] use her CD player [ _____ ].', subPrompt: '조앤은 CD 플레이어를 더 이상 사용하지 않는다. (두 단어 띄어쓰기)', correctAnswer: 'not anymore', acceptedAnswers: ['not anymore', 'not, anymore'], ttsText: 'Joanne does not use her CD player anymore.', relatedWord: 'not ~ anymore' },
+            { id: 'u18-pb-04', section: 'Practice B · 문장 완성', numberLabel: 'B-04', kind: 'input', prompt: 'I was [ _____ ] the radio in my bedroom.', subPrompt: '나는 나의 침실에서 라디오를 듣고 있었다. (-ing 형태 포함 2단어)', correctAnswer: 'listening to', acceptedAnswers: ['listening to', 'listen to'], ttsText: 'I was listening to the radio in my bedroom.', relatedWord: 'listen to' },
+            { id: 'u18-pd-01', section: 'Practice D · 영영 풀이', numberLabel: 'D-01', kind: 'choice', prompt: 'frightened or afraid', subPrompt: '다음 영영 뜻에 해당되는 단어를 보기에서 고르시오.', options: ['scared', 'market', 'pet'], correctAnswer: 'scared', explanation: 'scared: 무서워하는, 겁먹은', ttsText: 'scared', relatedWord: 'scared' },
+            { id: 'u18-pd-02', section: 'Practice D · 영영 풀이', numberLabel: 'D-02', kind: 'choice', prompt: 'an animal that you raise and take care of', subPrompt: '다음 영영 뜻에 해당되는 단어를 보기에서 고르시오.', options: ['scared', 'market', 'pet'], correctAnswer: 'pet', explanation: 'pet: 기르고 돌보는 동물(애완동물)', ttsText: 'pet', relatedWord: 'pet' },
+            { id: 'u18-pd-03', section: 'Practice D · 영영 풀이', numberLabel: 'D-03', kind: 'choice', prompt: 'a public place where people buy and sell goods', subPrompt: '다음 영영 뜻에 해당되는 단어를 보기에서 고르시오.', options: ['scared', 'market', 'pet'], correctAnswer: 'market', explanation: 'market: 물건을 사고파는 공공장소(시장)', ttsText: 'market', relatedWord: 'market' },
+            { id: 'u18-pe-01', section: 'Practice E · 유의어/반의어', numberLabel: 'E-01', kind: 'choice', prompt: '[Everybody] should bring something to the party.', subPrompt: '괄호 친 단어의 【유의어】를 보기에서 고르시오.', options: ['happy', 'everyone', 'male'], correctAnswer: 'everyone', explanation: 'everybody(모두)의 유의어는 everyone', ttsText: 'everyone', relatedWord: 'everybody' },
+            { id: 'u18-pe-02', section: 'Practice E · 유의어/반의어', numberLabel: 'E-02', kind: 'choice', prompt: 'Amy lost her cell phone and diary. So she looks [unhappy].', subPrompt: '괄호 친 단어의 【반의어】를 보기에서 고르시오.', options: ['happy', 'everyone', 'male'], correctAnswer: 'happy', explanation: 'unhappy(불행한)의 반의어는 happy(행복한)', ttsText: 'happy', relatedWord: 'unhappy' },
+            { id: 'u18-pe-03', section: 'Practice E · 유의어/반의어', numberLabel: 'E-03', kind: 'choice', prompt: 'Elizabeth Blackwell was the first [female] doctor in the US.', subPrompt: '괄호 친 단어의 【반의어】를 보기에서 고르시오.', options: ['happy', 'everyone', 'male'], correctAnswer: 'male', explanation: 'female(여성의)의 반의어는 male(남성의)', ttsText: 'male', relatedWord: 'female' },
+            { id: 'u18-pc-01', section: 'Practice C · 문장 해석', numberLabel: 'C-01', kind: 'translate', prompt: 'The play begins in 15 minutes.', subPrompt: '밑줄(minutes)에 유의하여 우리말로 해석해 보세요.', correctAnswer: '그 연극은 15분 후에 시작한다.', ttsText: 'The play begins in 15 minutes.', relatedWord: 'minute' },
+            { id: 'u18-pc-02', section: 'Practice C · 문장 해석', numberLabel: 'C-02', kind: 'translate', prompt: 'My sister and I often go to the beach.', subPrompt: '밑줄(often)에 유의하여 우리말로 해석해 보세요.', correctAnswer: '내 여동생(언니)과 나는 자주 해변에 간다.', ttsText: 'My sister and I often go to the beach.', relatedWord: 'often' },
+            { id: 'u18-pc-03', section: 'Practice C · 문장 해석', numberLabel: 'C-03', kind: 'translate', prompt: 'Rachel is very polite to elderly people.', subPrompt: '밑줄(polite)에 유의하여 우리말로 해석해 보세요.', correctAnswer: '레이첼은 연세가 많으신 분들께 매우 예의 바르다.', ttsText: 'Rachel is very polite to elderly people.', relatedWord: 'polite' },
+            { id: 'u18-pc-04', section: 'Practice C · 문장 해석', numberLabel: 'C-04', kind: 'translate', prompt: 'I can cook chicken pasta on my own.', subPrompt: '밑줄(on my own)에 유의하여 우리말로 해석해 보세요.', correctAnswer: '나는 혼자 힘으로 치킨 파스타를 요리할 수 있다.', ttsText: 'I can cook chicken pasta on my own.', relatedWord: "on one's own" },
+        ],
+    },
+    {
+        id: 'tb-cr3',
+        unitId: 'Unit 18',
+        category: 'chapter-review',
+        title: 'Chapter Review Test 3 (Units 13–18 · p.130~131)',
+        subtitle: '어휘 기출 문제 풀어보기 · 유형 1~4 총 13문항',
+        badge: 'Chapter Review 3',
+        questions: [
+            { id: 'cr3-01', section: '유형 1 · 빈칸에 알맞은 단어 넣기', numberLabel: '01', kind: 'choice', prompt: 'Megan [ _____ ](e)d two DVDs from the school library.', options: ['waste', 'borrow', 'relax', 'show', 'return'], correctAnswer: 'borrow', explanation: '도서관에서 DVD 2장을 빌렸다(borrowed)가 자연스럽습니다.', ttsText: 'Megan borrowed two DVDs from the school library.' },
+            { id: 'cr3-02', section: '유형 1 · 빈칸에 알맞은 단어 넣기', numberLabel: '02', kind: 'choice', prompt: 'James has a [ _____ ] for art. He paints very well.', options: ['result', 'stress', 'quiz', 'course', 'talent'], correctAnswer: 'talent', explanation: 'have a talent for: ~에 재능이 있다', ttsText: 'James has a talent for art. He paints very well.' },
+            { id: 'cr3-03', section: '유형 1 · 보기에서 골라 문장 완성', numberLabel: '03', kind: 'choice', prompt: 'Gary [ _____ ](e)s a room with his brother.', subPrompt: '보기: fail / predict / share', options: ['fail', 'predict', 'share'], correctAnswer: 'share', explanation: 'share a room with: ~와 방을 함께 쓰다 (문장에서는 shares)', ttsText: 'Gary shares a room with his brother.' },
+            { id: 'cr3-04', section: '유형 1 · 보기에서 골라 문장 완성', numberLabel: '04', kind: 'choice', prompt: 'Tarot cards are used to [ _____ ] the future.', subPrompt: '보기: fail / predict / share', options: ['fail', 'predict', 'share'], correctAnswer: 'predict', explanation: 'predict the future: 미래를 예측하다', ttsText: 'Tarot cards are used to predict the future.' },
+            { id: 'cr3-05', section: '유형 1 · 보기에서 골라 문장 완성', numberLabel: '05', kind: 'choice', prompt: 'I tried to master Japanese last year. Sadly, I [ _____ ](e)d.', subPrompt: '보기: fail / predict / share', options: ['fail', 'predict', 'share'], correctAnswer: 'fail', explanation: 'fail: 실패하다 (문장에서는 failed)', ttsText: 'I tried to master Japanese last year. Sadly, I failed.' },
+            { id: 'cr3-06', section: '유형 2 · 표현과 해석 파악하기', numberLabel: '06', kind: 'choice', prompt: '다음 표현에 대한 해석이 【틀린】 것은?', options: ['lose weight: 살이 찌다', 'make a mistake: 실수하다', 'greenhouse gas: 온실가스', 'a talent show: 장기자랑', 'make a friend: 친구를 사귀다'], correctAnswer: 'lose weight: 살이 찌다', explanation: 'lose weight는 "살이 빠지다(체중을 줄이다)"라는 뜻입니다. 살이 찌다는 gain weight입니다.' },
+            { id: 'cr3-07', section: '유형 2 · 표현과 해석 파악하기', numberLabel: '07', kind: 'choice', prompt: '다음 문장의 밑줄 친 부분의 해석이 【틀린】 것은?', options: ['I like [both] movies [and] plays. → A와 B 둘 다', 'I [got used to] studying for exams at night. → ~에 이용되다', 'I helped Miriam when she was [in trouble]. → 곤경에 빠진', 'The brown coat [goes well with] your blue pants. → ~와 잘 어울리다', 'Kate usually reads a book and [goes to bed] late. → 잠자리에 들다'], correctAnswer: 'I [got used to] studying for exams at night. → ~에 이용되다', explanation: 'get used to ~ing는 "~에 익숙해지다"라는 뜻입니다.' },
+            { id: 'cr3-08', section: '유형 3 · 영영 뜻 파악하기', numberLabel: '08', kind: 'choice', prompt: 'to pull something to make it wider, looser, or longer', subPrompt: '다음 영영 풀이에 해당하는 단어를 고르시오.', options: ['ring', 'sound', 'receive', 'stretch', 'stay'], correctAnswer: 'stretch', explanation: 'stretch: 더 넓거나 길게 당겨 늘이다' },
+            { id: 'cr3-09', section: '유형 3 · 영영 뜻 파악하기', numberLabel: '09', kind: 'choice', prompt: 'a spoken or written reply to a question', subPrompt: '다음 영영 풀이에 해당하는 단어를 고르시오.', options: ['score', 'grade', 'answer', 'mistake', 'idea'], correctAnswer: 'answer', explanation: 'answer: 질문에 대한 말이나 글로 된 대답' },
+            { id: 'cr3-10', section: '유형 3 · 영영 뜻 파악하기', numberLabel: '10', kind: 'choice', prompt: '다음 단어의 영영 뜻풀이가 【잘못된】 것은?', options: ['island: a piece of land that is surrounded by water', 'share: to have or use something with someone else', 'market: a public place where people buy and sell goods', 'flour: a white or brown powder made by grinding grain, especially wheat', 'cafeteria: a room or building with special equipment for doing physical exercise'], correctAnswer: 'cafeteria: a room or building with special equipment for doing physical exercise', explanation: '운동 기구가 있는 방/건물은 gym(체육관)입니다. cafeteria는 구내식당입니다.' },
+            { id: 'cr3-11', section: '유형 4 · 단어의 관계 파악하기', numberLabel: '11', kind: 'choice', prompt: '[ apple · orange · pear · peach ]', subPrompt: '다음의 어휘들과 관계 있는 항목은?', options: ['fruit', 'weather', 'building', 'pain', 'musical instrument'], correctAnswer: 'fruit', explanation: '사과, 오렌지, 배, 복숭아는 모두 fruit(과일)입니다.' },
+            { id: 'cr3-12', section: '유형 4 · 단어의 관계 파악하기', numberLabel: '12', kind: 'choice', prompt: '다음 중 짝지어진 관계가 나머지 넷과 【다른】 것은?', options: ['here – there', 'waste – save', 'beautiful – ugly', 'inside – outside', 'tradition – custom'], correctAnswer: 'tradition – custom', explanation: 'tradition – custom만 유의어 관계이고, 나머지 넷은 모두 반의어 관계입니다.' },
+            { id: 'cr3-13', section: '유형 4 · 단어의 관계 파악하기', numberLabel: '13', kind: 'choice', prompt: '다음 중 서로 비슷한 단어(유의어)로 연결되지 【않은】 것은?', options: ['gift – present', 'trade – exchange', 'curly – straight', 'teach – instruct', 'collect – gather'], correctAnswer: 'curly – straight', explanation: 'curly(곱슬곱슬한)와 straight(곧은)는 반의어 관계입니다.' },
+        ],
+    },
+];
