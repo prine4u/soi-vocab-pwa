@@ -112,6 +112,7 @@ import {
   TEXTBOOK_SEED_STORAGE_KEY,
   TEXTBOOK_SEED_VERSION,
 } from './data/textbookVocabs';
+import { ILBBANGBANG2_VOCABS } from './data/ilbbangbang2Vocabs';
 import { downloadSampleExcelFile } from './utils/excelImport';
 
 interface CategoryTreeNode {
@@ -290,6 +291,10 @@ function resolveItemFolder(targetInput: string, detectedUnit?: string): string {
   }
   return formattedInput;
 }
+
+// 자동 등록(시드) 대상: Vocabulary Engine Unit 01~18 + 일빵빵 기초영어 2 (31강~60강, PASSPORT 2)
+const ALL_SEED_VOCABS = [...TEXTBOOK_UNIT_VOCABS, ...ILBBANGBANG2_VOCABS];
+const SEED_SYNC_MERGED_KEY = 'soi_vocab_textbook_seed_sync_merged_ver';
 
 export function App() {
   const [items, setItems] = useState<VocabItem[]>(() => loadVocabItems());
@@ -1319,7 +1324,7 @@ export function App() {
     showToast('일반 FSRS 복습 모드로 돌아왔습니다.');
   };
 
-  // DOC UPDATE PDF (Unit 01~08, 12~18) 단어를 문제집 폴더(Vocabulary Engine/Unit 01~08, 12~18)에 자동 등록
+  // 교재 PDF/엑셀(Vocabulary Engine Unit 01~18, 일빵빵 기초영어 2) 단어를 문제집 폴더에 자동 등록
   useEffect(() => {
     if (localStorage.getItem(TEXTBOOK_SEED_STORAGE_KEY) === TEXTBOOK_SEED_VERSION) {
       return;
@@ -1330,7 +1335,7 @@ export function App() {
     const toAdd: VocabItem[] = [];
     const nextCatSet = new Set<string>(customCategories);
 
-    TEXTBOOK_UNIT_VOCABS.forEach((seed) => {
+    ALL_SEED_VOCABS.forEach((seed) => {
       const normCat = normalizeCategory(seed.unit);
       nextCatSet.add(normCat);
       const key = `${normCat}::${seed.word.trim().toLowerCase()}`;
@@ -2031,7 +2036,12 @@ export function App() {
         });
         const missingSeedItems: VocabItem[] = [];
         const missingSeedCats: string[] = [];
-        TEXTBOOK_UNIT_VOCABS.forEach((seed) => {
+        // 시드 병합은 기기당 시드 버전별 1회만 수행 (사용자가 일부러 지운 폴더가 동기화마다 되살아나는 것 방지)
+        const shouldMergeSeeds = localStorage.getItem(SEED_SYNC_MERGED_KEY) !== TEXTBOOK_SEED_VERSION;
+        if (shouldMergeSeeds) {
+          localStorage.setItem(SEED_SYNC_MERGED_KEY, TEXTBOOK_SEED_VERSION);
+        }
+        (shouldMergeSeeds ? ALL_SEED_VOCABS : []).forEach((seed) => {
           const normCat = normalizeCategory(seed.unit);
           const key = `${normCat.toLowerCase()}::${seed.word.trim().toLowerCase()}`;
           if (mergedKeySet.has(key)) return;

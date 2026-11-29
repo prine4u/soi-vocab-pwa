@@ -6,7 +6,7 @@ export interface TextbookVocabSeed {
     example: string;
 }
 
-export const TEXTBOOK_SEED_VERSION = 'v3_units_01_to_18';
+export const TEXTBOOK_SEED_VERSION = 'v4_units_01_to_18_ilbbangbang2';
 export const TEXTBOOK_SEED_STORAGE_KEY = 'soi_vocab_textbook_seed_ver';
 
 export const TEXTBOOK_UNIT_VOCABS: TextbookVocabSeed[] = [
