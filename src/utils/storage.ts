@@ -439,12 +439,27 @@ export function createNewVocabItem(
 
 export function hydrateCard(raw?: Partial<Card>): Card {
     const base = createEmptyCard();
-    if (!raw) return base;
+    if (!raw || typeof raw !== 'object') return base;
+    const parsedDue = raw.due ? new Date(raw.due) : new Date();
+    const validDue = Number.isNaN(parsedDue.getTime()) ? new Date() : parsedDue;
+    const parsedLast = raw.last_review ? new Date(raw.last_review) : undefined;
+    const validLast =
+        parsedLast && !Number.isNaN(parsedLast.getTime()) ? parsedLast : undefined;
+    const finiteOr = (val: unknown, fallback: number): number =>
+        typeof val === 'number' && Number.isFinite(val) ? val : fallback;
+
     return {
         ...base,
         ...raw,
-        due: raw.due ? new Date(raw.due) : new Date(),
-        last_review: raw.last_review ? new Date(raw.last_review) : undefined,
+        due: validDue,
+        stability: finiteOr(raw.stability, base.stability),
+        difficulty: finiteOr(raw.difficulty, base.difficulty),
+        scheduled_days: finiteOr(raw.scheduled_days, base.scheduled_days),
+        reps: finiteOr(raw.reps, base.reps),
+        lapses: finiteOr(raw.lapses, base.lapses),
+        state: finiteOr(raw.state, base.state) as Card['state'],
+        learning_steps: finiteOr(raw.learning_steps, base.learning_steps),
+        last_review: validLast,
     };
 }
 

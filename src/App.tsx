@@ -7,7 +7,7 @@ import {
   type ChangeEvent,
   type MouseEvent as ReactMouseEvent,
 } from 'react';
-import { fsrs, Rating, State, type Grade } from 'ts-fsrs';
+import { fsrs, createEmptyCard, Rating, State, type Grade } from 'ts-fsrs';
 import {
   Volume2,
   RotateCcw,
@@ -71,6 +71,7 @@ import type {
 import {
   loadVocabItems,
   saveVocabItems,
+  hydrateCard,
   createNewVocabItem,
   createEmptyItemStats,
   loadStudyStats,
@@ -815,12 +816,21 @@ export function App() {
     const allowedNewList = newCandidateList.slice(0, remainingNewQuota);
     const combined = [...reviewDueList, ...allowedNewList];
 
+    const nowMs = Date.now();
+    const getPriorityBucket = (item: VocabItem): number => {
+      if (item.card.state === State.New) return 1;
+      return item.card.due.getTime() <= nowMs ? 0 : 2;
+    };
+
     return combined.sort((a, b) => {
-      // 복습 단어를 새 단어보다 먼저 배치
-      const aIsNew = a.card.state === State.New ? 1 : 0;
-      const bIsNew = b.card.state === State.New ? 1 : 0;
-      if (aIsNew !== bIsNew) {
-        return aIsNew - bIsNew;
+      // 0: 지금 바로 복습할 단어, 1: 새 단어, 2: 방금 다시/어려움을 눌러 잠시 뒤 복습할 당일 학습 단어
+      const aBucket = getPriorityBucket(a);
+      const bBucket = getPriorityBucket(b);
+      if (aBucket !== bBucket) {
+        return aBucket - bBucket;
+      }
+      if (aBucket === 1) {
+        return 0;
       }
       const aLast = a.itemStats?.lastSolvedAt || 0;
       const bLast = b.itemStats?.lastSolvedAt || 0;
@@ -1730,6 +1740,15 @@ export function App() {
     showToast(`🔄 [${label}] 복습 일정이 초기화되었습니다.`);
   };
 
+  const safeRepeatCard = (card: VocabItem['card'], nowDate: Date) => {
+    try {
+      const safeCard = hydrateCard(card);
+      return scheduler.repeat(safeCard, nowDate);
+    } catch {
+      return scheduler.repeat(createEmptyCard(nowDate), nowDate);
+    }
+  };
+
   const handleRate = (grade: Grade) => {
     if (!currentItem) return;
 
@@ -1779,6 +1798,9 @@ export function App() {
           const rest = prev.filter((id) => id !== currentItem.id);
           return [...rest, currentItem.id];
         });
+        if (cramQueueIds.length <= 1) {
+          showToast('🔁 마지막 남은 단어라 다시 한 번 복습해요!');
+        }
       } else {
         // 보통/쉬움 선택 시 이번 자유 복습 세션에서 통과
         setCramQueueIds((prev) => prev.filter((id) => id !== currentItem.id));
@@ -1790,8 +1812,12 @@ export function App() {
     }
 
     // 일반 FSRS 모드일 때
-    const record = scheduler.repeat(currentItem.card, nowDate)[grade];
-    const nextCard = { ...record.card };
+    const record = safeRepeatCard(currentItem.card, nowDate)[grade];
+    const rawNextDue = record.card.due instanceof Date ? record.card.due : new Date(record.card.due);
+    const nextCard = {
+      ...record.card,
+      due: Number.isNaN(rawNextDue.getTime()) ? nowDate : rawNextDue,
+    };
 
     if (grade === Rating.Good || grade === Rating.Easy) {
       const tomorrowStart = new Date(
@@ -1805,6 +1831,8 @@ export function App() {
       if (nextCard.due.getTime() <= tomorrowStart.getTime()) {
         nextCard.due = tomorrowStart;
       }
+    } else if (dueItems.length <= 1) {
+      showToast('🔁 오늘 마지막 남은 단어라 다시 한 번 확인해요!');
     }
 
     const nextItems = items.map((item) => {
@@ -1954,6 +1982,7 @@ export function App() {
     const normalizedInput = typedAnswer.trim().replace(/\s+/g, ' ').toLowerCase();
     const normalizedTarget = currentItem.word.trim().replace(/\s+/g, ' ').toLowerCase();
     setSpellingResult(normalizedInput === normalizedTarget ? 'correct' : 'wrong');
+    spellingInputRef.current?.blur();
     speakExampleOrWord(currentItem, speechRate);
   };
 
@@ -1967,6 +1996,7 @@ export function App() {
     const cleanInput = clozeInput.trim();
     if (!cleanInput) {
       setIsFlipped(true);
+      clozeInputRef.current?.blur();
       speakExampleOrWord(currentItem, speechRate);
       return;
     }
@@ -1977,6 +2007,7 @@ export function App() {
     const isCorrect = inputNorm === matchedNorm || inputNorm === targetNorm;
     setClozeResult(isCorrect ? 'correct' : 'wrong');
     setIsFlipped(true);
+    clozeInputRef.current?.blur();
     speakExampleOrWord(currentItem, speechRate);
   };
 
@@ -2368,7 +2399,7 @@ export function App() {
   }, [currentItem]);
 
   const now = new Date();
-  const scheduling = currentItem ? scheduler.repeat(currentItem.card, now) : null;
+  const scheduling = currentItem ? safeRepeatCard(currentItem.card, now) : null;
   const ratingOptions: Array<{
     grade: Grade;
     label: string;
@@ -4301,7 +4332,6 @@ export function App() {
                                   <button
                                       type="submit"
                                       className="submit-btn"
-                                      onClick={handleCheckCloze}
                                   >
                                     확인
                                   </button>
@@ -4501,7 +4531,6 @@ export function App() {
                                 <button
                                     type="submit"
                                     className="submit-btn"
-                                    onClick={handleCheckSpelling}
                                 >
                                   확인
                                 </button>

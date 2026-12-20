@@ -268,7 +268,7 @@ body {
     flex-direction: column;
     gap: 12px;
     min-width: 0;
-    padding-bottom: 104px;
+    padding-bottom: 168px;
 }
 
 /* Active Mode / Filter Pill Banner */
@@ -468,17 +468,17 @@ body {
 /* Modern Rating Buttons & Fixed Study Action Dock */
 .study-fixed-dock {
     position: fixed;
-    bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(66px + env(safe-area-inset-bottom, 0px));
     left: 0;
     right: 0;
-    z-index: 25;
-    background: rgba(254, 252, 232, 0.96);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    z-index: 35;
+    background: #fefce8;
     border-top: 1.5px solid #fde047;
     box-shadow: 0 -8px 24px rgba(234, 179, 8, 0.12);
     padding: 8px 16px 10px;
-    animation: dockSlideUp 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 @keyframes dockSlideUp {
@@ -515,6 +515,9 @@ body {
     gap: 10px;
     box-shadow: 0 4px 16px rgba(234, 179, 8, 0.28);
     transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 .dock-show-answer-btn:hover {
@@ -557,6 +560,14 @@ body {
     gap: 4px;
     cursor: pointer;
     transition: transform 0.1s ease;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.rate-btn > *,
+.dock-show-answer-btn > * {
+    pointer-events: none;
 }
 
 .rate-btn:active {
