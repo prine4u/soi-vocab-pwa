@@ -178,6 +178,7 @@ interface UndoSnapshot {
   isCramMode: boolean;
   cramQueueIds: string[];
   wordLabel: string;
+  wasNewCard?: boolean;
 }
 
 type FlashcardDirection = 'en-ko' | 'ko-en' | 'random';
@@ -327,6 +328,8 @@ export function App() {
   const speechRateRef = useRef<number>(speechRate);
   const speechTimeoutRef = useRef<number | null>(null);
   const cloudPushTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const isSyncingRef = useRef<boolean>(false);
 
   // 안키 보조 기능: 자유 복습(벼락치기) 모드 및 실행 취소(Undo) 스택
   const [isCramMode, setIsCramMode] = useState<boolean>(() => {
@@ -654,7 +657,13 @@ export function App() {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(''), 3200);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg('');
+      toastTimerRef.current = null;
+    }, 3200);
   };
 
   const scheduleCloudPush = (
@@ -715,7 +724,7 @@ export function App() {
         ? {
             ...it,
             word: trimmedWord,
-            meaning: trimmedMeaning,
+            meaning: expandMeaningAbbreviations(trimmedMeaning),
             phonetic: quickEditPhonetic.trim() || undefined,
             example: quickEditExample.trim() || undefined,
           }
@@ -1414,15 +1423,12 @@ export function App() {
     setStats(lastSnap.stats);
     setIsCramMode(lastSnap.isCramMode);
     setCramQueueIds(lastSnap.cramQueueIds);
-    if (lastSnap.wordLabel) {
-      const target = items.find((it) => it.word === lastSnap.wordLabel);
-      if (target && target.card.state === State.New) {
-        setTodayNewStudiedCount((prev) => {
-          const next = Math.max(0, prev - 1);
-          saveTodayNewStudiedCount(next);
-          return next;
-        });
-      }
+    if (!lastSnap.isCramMode && lastSnap.wasNewCard) {
+      setTodayNewStudiedCount((prev) => {
+        const next = Math.max(0, prev - 1);
+        saveTodayNewStudiedCount(next);
+        return next;
+      });
     }
     resetCardInteraction();
     scheduleCloudPush(lastSnap.items, allCategories, lastSnap.stats);
@@ -1560,9 +1566,16 @@ export function App() {
 
     setItems(nextItems);
     setCustomCategories(nextCats);
-    if (studyCategory === oldPath) setStudyCategory(cleaned);
-    if (listCategory === oldPath) setListCategory(cleaned);
-    if (targetCategory === oldPath) setTargetCategory(cleaned);
+    const remapPath = (p: string) => {
+      if (p === oldPath) return cleaned;
+      if (p.startsWith(`${oldPath}/`)) {
+        return normalizeCategory(`${cleaned}/${p.slice(oldPath.length + 1)}`);
+      }
+      return p;
+    };
+    if (studyCategory !== 'ALL') setStudyCategory(remapPath(studyCategory));
+    if (listCategory !== 'ALL') setListCategory(remapPath(listCategory));
+    setTargetCategory(remapPath(targetCategory));
     scheduleCloudPush(nextItems, nextCats, stats);
     showToast(`✏️ [${oldPath}] → [${cleaned}] 변경 완료`);
   };
@@ -1761,6 +1774,7 @@ export function App() {
         isCramMode,
         cramQueueIds,
         wordLabel: currentItem.word,
+        wasNewCard: currentItem.card.state === State.New,
       },
     ]);
 
@@ -1773,7 +1787,8 @@ export function App() {
 
     // 자유 복습(벼락치기) 모드일 때: FSRS card.due 일정을 변경하지 않고 큐만 이동
     if (isCramMode) {
-      const nextItems = items.map((item) => {
+      const historyMark: 'O' | 'X' = isEasyOrGood ? 'O' : 'X';
+      const nextItems: VocabItem[] = items.map((item) => {
         if (item.id !== currentItem.id) return item;
         const prevStats = item.itemStats ?? createEmptyItemStats();
         return {
@@ -1781,7 +1796,7 @@ export function App() {
           itemStats: {
             wins: prevStats.wins + (isEasyOrGood ? 1 : 0),
             losses: prevStats.losses + (isEasyOrGood ? 0 : 1),
-            recentHistory: prevStats.recentHistory,
+            recentHistory: [...prevStats.recentHistory, historyMark].slice(-10),
             totalTimeMs: prevStats.totalTimeMs + elapsedMs,
             lastSolvedAt: nowDate.getTime(),
           },
@@ -1835,7 +1850,8 @@ export function App() {
       showToast('🔁 오늘 마지막 남은 단어라 다시 한 번 확인해요!');
     }
 
-    const nextItems = items.map((item) => {
+    const historyMark: 'O' | 'X' = isEasyOrGood ? 'O' : 'X';
+    const nextItems: VocabItem[] = items.map((item) => {
       if (item.id !== currentItem.id) return item;
       const prevStats = item.itemStats ?? createEmptyItemStats();
       return {
@@ -1844,7 +1860,7 @@ export function App() {
         itemStats: {
           wins: prevStats.wins + (isEasyOrGood ? 1 : 0),
           losses: prevStats.losses + (isEasyOrGood ? 0 : 1),
-          recentHistory: prevStats.recentHistory,
+          recentHistory: [...prevStats.recentHistory, historyMark].slice(-10),
           totalTimeMs: prevStats.totalTimeMs + elapsedMs,
           lastSolvedAt: nowDate.getTime(),
         },
@@ -1868,7 +1884,18 @@ export function App() {
   // 안키 보조 기능 4: PC 키보드 단축키 지원 (Space, 1/2/3/4, R, S, Z)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (activeTab !== 'study' || showGgModal) return;
+      if (
+          activeTab !== 'study' ||
+          showGgModal ||
+          showBottomStats ||
+          showFsrsModal ||
+          showExcelModal ||
+          showFolderGuideModal ||
+          showAutoPlayOptionsModal ||
+          showNasPinModal ||
+          Boolean(quickEditItem) ||
+          Boolean(confirmDialog?.isOpen)
+      ) return;
       const target = e.target as HTMLElement | null;
       if (
           target &&
@@ -2022,8 +2049,9 @@ export function App() {
       forceResync: boolean = false
   ) => {
     const targetUrl = (overrideUrl ?? nasWebhookUrl).trim();
-    if (!targetUrl || isSyncing) return;
+    if (!targetUrl || isSyncingRef.current) return;
 
+    isSyncingRef.current = true;
     setIsSyncing(true);
     try {
       const { newItems, newCategories, remoteCloudState } = await fetchNewNasVocab(
@@ -2157,9 +2185,15 @@ export function App() {
         showToast('NAS 연결에 실패했습니다. 웹훅 주소와 n8n Publish 상태를 확인해 주세요.');
       }
     } finally {
+      isSyncingRef.current = false;
       setIsSyncing(false);
     }
   };
+
+  const handleSyncFromNasRef = useRef(handleSyncFromNas);
+  handleSyncFromNasRef.current = handleSyncFromNas;
+  const nasWebhookUrlRef = useRef(nasWebhookUrl);
+  nasWebhookUrlRef.current = nasWebhookUrl;
 
 
   const handleSaveNasWebhook = () => {
@@ -2182,17 +2216,16 @@ export function App() {
   };
 
   useEffect(() => {
-    if (nasWebhookUrl) {
-      handleSyncFromNas(true, nasWebhookUrl, false);
+    if (nasWebhookUrlRef.current) {
+      handleSyncFromNasRef.current(true, nasWebhookUrlRef.current, false);
     }
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible' && nasWebhookUrl) {
-        handleSyncFromNas(true, nasWebhookUrl, false);
+      if (document.visibilityState === 'visible' && nasWebhookUrlRef.current) {
+        handleSyncFromNasRef.current(true, nasWebhookUrlRef.current, false);
       }
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
     return () => document.removeEventListener('visibilitychange', onVisibilityChange);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleSaveApiKey = () => {
@@ -2328,7 +2361,7 @@ export function App() {
       version: 8,
       exportedAt: new Date().toISOString(),
       categories: allCategories,
-      items: selectedPoolItems.length > 0 ? selectedPoolItems : items,
+      items,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: 'application/json',
@@ -2339,7 +2372,7 @@ export function App() {
     a.download = `soi-vocab-backup-${getDateKey()}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('단어장 백업 파일(JSON)을 내보냈습니다.');
+    showToast(`전체 ${items.length}개 단어 백업 파일(JSON)을 내보냈습니다.`);
   };
 
   const handleImportFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -5192,15 +5225,21 @@ export function App() {
                                   type="button"
                                   className="submit-btn"
                                   onClick={() => {
+                                    const trimmedWord = editWord.trim();
+                                    const trimmedMeaning = editMeaning.trim();
+                                    if (!trimmedWord || !trimmedMeaning) {
+                                      showToast('단어와 뜻을 입력해 주세요.');
+                                      return;
+                                    }
                                     const norm = normalizeCategory(editTag);
                                     const nextCats = Array.from(new Set([...allCategories, norm]));
                                     const nextItems = items.map((it) =>
                                         it.id === item.id
                                             ? {
                                               ...it,
-                                              word: editWord.trim(),
+                                              word: trimmedWord,
                                               phonetic: editPhonetic.trim() || undefined,
-                                              meaning: expandMeaningAbbreviations(editMeaning),
+                                              meaning: expandMeaningAbbreviations(trimmedMeaning),
                                               example: editExample.trim() || undefined,
                                               tag: norm,
                                             }

@@ -35,7 +35,11 @@ export function loadLocalUpdatedAt(): number {
 }
 
 export function saveLocalUpdatedAt(ts: number = Date.now()): number {
-    localStorage.setItem(UPDATED_AT_KEY, String(ts));
+    try {
+        localStorage.setItem(UPDATED_AT_KEY, String(ts));
+    } catch {
+        // 저장소 용량 초과/시크릿 모드 오류 무시
+    }
     return ts;
 }
 
@@ -261,10 +265,10 @@ export function generateClozeData(
     meaning: string,
     rawExample?: string
 ): ClozeData {
-    const cleanWord = word.trim().replace(/\s*\([^)]*\)/g, '').trim();
+    const cleanWord = word.trim().replace(/\s*\([^)]*\)/g, '').trim() || word.trim();
     const cleanMeaning = expandMeaningAbbreviations(meaning);
 
-    if (!rawExample || !rawExample.trim()) {
+    if (!cleanWord || !rawExample || !rawExample.trim()) {
         return {
             hasExample: false,
             clozeSentence: '[ _____ ]',
@@ -282,6 +286,19 @@ export function generateClozeData(
         .map((l) => l.trim())
         .filter((l) => l.length > 0 && !/^[+*•※]/.test(l));
 
+    if (rawLines.length === 0) {
+        return {
+            hasExample: false,
+            clozeSentence: '[ _____ ]',
+            fullSentence: cleanWord,
+            targetWord: cleanWord,
+            matchedWord: cleanWord,
+            koreanTranslation: cleanMeaning,
+            prefix: '',
+            suffix: '',
+        };
+    }
+
     const escapeRegex = (s: string) => s.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
     const wordLower = cleanWord.toLowerCase();
     const searchVariants = new Set<string>();
@@ -297,7 +314,7 @@ export function generateClozeData(
         ? cleanWord.slice(0, -1)
         : cleanWord;
     searchVariants.add(`${escapeRegex(cleanWord)}(?:s|es|d|ed|ing|ly)?`);
-    if (baseStem !== cleanWord) {
+    if (baseStem !== cleanWord && baseStem.length >= 2) {
         searchVariants.add(`${escapeRegex(baseStem)}(?:e|es|ed|ing|ied|ies|y)?`);
     }
 
@@ -465,14 +482,32 @@ export function hydrateCard(raw?: Partial<Card>): Card {
 
 // [변경 후: 위 구간을 아래 코드로 교체]
 export function hydrateVocabItems(list: unknown[]): VocabItem[] {
+    const nowTs = Date.now();
     return list
-        .filter((item): item is VocabItem => !!item && typeof item === 'object')
-        .map((item) => ({
+        .filter(
+            (item): item is VocabItem =>
+                !!item &&
+                typeof item === 'object' &&
+                typeof (item as VocabItem).word === 'string' &&
+                (item as VocabItem).word.trim().length > 0 &&
+                typeof (item as VocabItem).meaning === 'string'
+        )
+        .map((item, idx) => ({
             ...item,
-            phonetic: item.phonetic?.trim() || undefined,
+            id:
+                typeof item.id === 'string' && item.id.trim()
+                    ? item.id
+                    : `recovered-${idx}-${nowTs}`,
+            word: item.word.trim(),
+            phonetic: typeof item.phonetic === 'string' ? item.phonetic.trim() || undefined : undefined,
             meaning: expandMeaningAbbreviations(item.meaning),
+            example: typeof item.example === 'string' ? item.example : undefined,
             tag: normalizeCategory(item.tag),
             starred: Boolean(item.starred),
+            createdAt:
+                typeof item.createdAt === 'number' && Number.isFinite(item.createdAt)
+                    ? item.createdAt
+                    : nowTs,
             itemStats: item.itemStats
                 ? {
                     wins: item.itemStats.wins || 0,
@@ -501,7 +536,11 @@ export function loadVocabItems(): VocabItem[] {
 }
 
 export function saveVocabItems(items: VocabItem[]): void {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {
+        // 저장소 용량 초과/시크릿 모드 오류 무시
+    }
 }
 
 export function loadCustomCategories(): string[] {
@@ -531,7 +570,11 @@ export function saveCustomCategories(categories: string[]): void {
             if (!result.includes(norm)) result.push(norm);
         }
     });
-    localStorage.setItem(CATEGORIES_KEY, JSON.stringify(result));
+    try {
+        localStorage.setItem(CATEGORIES_KEY, JSON.stringify(result));
+    } catch {
+        // 저장소 용량 초과/시크릿 모드 오류 무시
+    }
 }
 
 export function loadStudyStats(): StudyStats {
@@ -578,7 +621,11 @@ export function loadStudyStats(): StudyStats {
 }
 
 export function saveStudyStats(stats: StudyStats): void {
-    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+    try {
+        localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+    } catch {
+        // 저장소 용량 초과/시크릿 모드 오류 무시
+    }
 }
 
 export function recordAnswerStats(prev: StudyStats, isCorrect: boolean): StudyStats {

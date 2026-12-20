@@ -19,7 +19,30 @@ import {
   type ExcelParsedItem,
 } from '../utils/excelImport';
 import { ExcelGuideModal } from './ExcelGuideModal';
-import { createNewVocabItem, normalizeCategory, formatFolderSegment } from '../utils/storage';
+import {
+  createNewVocabItem,
+  normalizeCategory,
+  formatFolderSegment,
+  expandMeaningAbbreviations,
+} from '../utils/storage';
+
+function resolveRowTargetFolder(
+  baseFolder: string,
+  useExcelUnit: boolean,
+  rowUnit?: string
+): string {
+  if (!useExcelUnit || !rowUnit) return baseFolder;
+  if (rowUnit.includes('/')) {
+    return normalizeCategory(rowUnit);
+  }
+  const cleanUnit = formatFolderSegment(rowUnit);
+  if (!cleanUnit) return baseFolder;
+  if (baseFolder.includes('/')) {
+    const parentBook = baseFolder.split('/')[0];
+    return `${parentBook}/${cleanUnit}`;
+  }
+  return `${baseFolder}/${cleanUnit}`;
+}
 
 interface ExcelImportModalProps {
   isOpen: boolean;
@@ -142,6 +165,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
     if (files && files[0]) {
       processFile(files[0]);
     }
+    e.target.value = '';
   };
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -155,11 +179,12 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
     }
   };
 
-  // 기존 단어 맵 (중복 체크용)
-  const existingWordMap = useMemo(() => {
+  // 기존 단어 맵 (폴더::단어 기준 중복 체크용)
+  const existingItemKeyMap = useMemo(() => {
     const map = new Map<string, VocabItem>();
     existingItems.forEach((it) => {
-      map.set(it.word.trim().toLowerCase(), it);
+      const key = `${normalizeCategory(it.tag).toLowerCase()}::${it.word.trim().toLowerCase()}`;
+      map.set(key, it);
     });
     return map;
   }, [existingItems]);
@@ -169,10 +194,18 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
   const invalidRows = useMemo(() => parsedRows.filter((r) => !r.isValid), [parsedRows]);
 
   const stats = useMemo(() => {
+    const seenInFile = new Set<string>();
     let duplicateCount = 0;
+    let inFileDupCount = 0;
     validRows.forEach((row) => {
-      if (existingWordMap.has(row.word.trim().toLowerCase())) {
+      const targetFolder = resolveRowTargetFolder(effectiveBaseFolder, useExcelUnit, row.unit);
+      const dedupeKey = `${targetFolder.toLowerCase()}::${row.word.trim().toLowerCase()}`;
+      if (existingItemKeyMap.has(dedupeKey)) {
         duplicateCount += 1;
+      } else if (seenInFile.has(dedupeKey)) {
+        inFileDupCount += 1;
+      } else {
+        seenInFile.add(dedupeKey);
       }
     });
 
@@ -181,11 +214,11 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
     let willSkip = 0;
 
     if (duplicateAction === 'skip') {
-      willAdd = validRows.length - duplicateCount;
-      willSkip = duplicateCount;
+      willAdd = validRows.length - duplicateCount - inFileDupCount;
+      willSkip = duplicateCount + inFileDupCount;
     } else if (duplicateAction === 'overwrite') {
-      willAdd = validRows.length - duplicateCount;
-      willUpdate = duplicateCount;
+      willAdd = validRows.length - duplicateCount - inFileDupCount;
+      willUpdate = duplicateCount + inFileDupCount;
     } else {
       willAdd = validRows.length;
     }
@@ -194,12 +227,20 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
       total: parsedRows.length,
       valid: validRows.length,
       invalid: invalidRows.length,
-      duplicates: duplicateCount,
+      duplicates: duplicateCount + inFileDupCount,
       willAdd,
       willUpdate,
       willSkip,
     };
-  }, [validRows, invalidRows, parsedRows, existingWordMap, duplicateAction]);
+  }, [
+    validRows,
+    invalidRows,
+    parsedRows,
+    existingItemKeyMap,
+    effectiveBaseFolder,
+    useExcelUnit,
+    duplicateAction,
+  ]);
 
   // 단어 등록 실행
   const handleSubmit = () => {
@@ -213,6 +254,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
     const nowTs = Date.now();
     const newItemsToAdd: VocabItem[] = [];
     const updatedExistingItems = [...existingItems];
+    const inFileAddedMap = new Map<string, VocabItem>();
 
     let addedCount = 0;
     let updatedCount = 0;
@@ -220,40 +262,43 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
 
     validRows.forEach((row, idx) => {
       const lowerWord = row.word.trim().toLowerCase();
-      const existing = existingWordMap.get(lowerWord);
-
-      // 폴더 결정 (다단계 계층 지원: 기본 폴더 아래에 엑셀 유닛 결합)
-      let targetFolder = baseFolder;
-      if (useExcelUnit && row.unit) {
-        if (row.unit.includes('/')) {
-          // 엑셀에 이미 '대분류/중분류/소분류' 형태로 전체 경로가 적혀 있는 경우
-          targetFolder = normalizeCategory(row.unit);
-        } else {
-          // '31강', '레슨01', '제01강', 'Unit 01' 등 유닛명만 있는 경우 -> 선택된 기본 폴더 아래로 자동 분류
-          const cleanUnit = formatFolderSegment(row.unit);
-          if (cleanUnit) {
-            targetFolder = `${baseFolder}/${cleanUnit}`;
-          }
-        }
-      }
+      const targetFolder = resolveRowTargetFolder(baseFolder, useExcelUnit, row.unit);
+      const dedupeKey = `${targetFolder.toLowerCase()}::${lowerWord}`;
       updatedCategoriesSet.add(targetFolder);
 
-      if (existing) {
+      const existing = existingItemKeyMap.get(dedupeKey);
+      const addedInFile = inFileAddedMap.get(dedupeKey);
+
+      if (existing || addedInFile) {
         if (duplicateAction === 'skip') {
           skippedCount += 1;
           return;
         } else if (duplicateAction === 'overwrite') {
-          // 기존 아이템 정보 업데이트 (FSRS 학습 진도는 보존)
-          const targetIndex = updatedExistingItems.findIndex((it) => it.id === existing.id);
-          if (targetIndex >= 0) {
-            updatedExistingItems[targetIndex] = {
-              ...updatedExistingItems[targetIndex],
-              meaning: row.meaning,
-              phonetic: row.phonetic || updatedExistingItems[targetIndex].phonetic,
-              example: row.example || updatedExistingItems[targetIndex].example,
-              tag: targetFolder,
-            };
-            updatedCount += 1;
+          if (existing) {
+            // 기존 아이템 정보 업데이트 (FSRS 학습 진도는 보존)
+            const targetIndex = updatedExistingItems.findIndex((it) => it.id === existing.id);
+            if (targetIndex >= 0) {
+              updatedExistingItems[targetIndex] = {
+                ...updatedExistingItems[targetIndex],
+                meaning: expandMeaningAbbreviations(row.meaning),
+                phonetic: row.phonetic || updatedExistingItems[targetIndex].phonetic,
+                example: row.example || updatedExistingItems[targetIndex].example,
+                tag: targetFolder,
+              };
+              updatedCount += 1;
+            }
+          } else if (addedInFile) {
+            const addedIndex = newItemsToAdd.findIndex((it) => it.id === addedInFile.id);
+            if (addedIndex >= 0) {
+              newItemsToAdd[addedIndex] = {
+                ...newItemsToAdd[addedIndex],
+                meaning: expandMeaningAbbreviations(row.meaning),
+                phonetic: row.phonetic || newItemsToAdd[addedIndex].phonetic,
+                example: row.example || newItemsToAdd[addedIndex].example,
+                tag: targetFolder,
+              };
+              updatedCount += 1;
+            }
           }
           return;
         }
@@ -269,6 +314,9 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
         row.phonetic
       );
       newItemsToAdd.push(newItem);
+      if (!inFileAddedMap.has(dedupeKey)) {
+        inFileAddedMap.set(dedupeKey, newItem);
+      }
       addedCount += 1;
     });
 
@@ -285,6 +333,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
     setFile(null);
     setParsedRows([]);
     setErrorMsg(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
     onClose();
   };
 
@@ -518,6 +567,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                   onClick={() => {
                     setFile(null);
                     setParsedRows([]);
+                    if (fileInputRef.current) fileInputRef.current.value = '';
                   }}
                 >
                   다른 파일 선택
@@ -590,20 +640,14 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                   </thead>
                   <tbody>
                     {validRows.slice(0, 5).map((row, idx) => {
-                      const isDup = existingWordMap.has(row.word.trim().toLowerCase());
-                      const parentBook = effectiveBaseFolder.includes('/')
-                        ? effectiveBaseFolder.split('/')[0]
-                        : effectiveBaseFolder;
-
-                      let targetPreviewFolder = effectiveBaseFolder;
-                      if (useExcelUnit && row.unit) {
-                        if (row.unit.includes('/')) {
-                          targetPreviewFolder = normalizeCategory(row.unit);
-                        } else {
-                          const cleanUnit = formatFolderSegment(row.unit);
-                          if (cleanUnit) targetPreviewFolder = `${parentBook}/${cleanUnit}`;
-                        }
-                      }
+                      const targetPreviewFolder = resolveRowTargetFolder(
+                        effectiveBaseFolder,
+                        useExcelUnit,
+                        row.unit
+                      );
+                      const isDup = existingItemKeyMap.has(
+                        `${targetPreviewFolder.toLowerCase()}::${row.word.trim().toLowerCase()}`
+                      );
 
                       return (
                         <tr key={idx}>

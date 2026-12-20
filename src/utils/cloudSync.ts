@@ -1,6 +1,11 @@
 import { createEmptyCard } from 'ts-fsrs';
 import type { VocabItem, StudyStats, CloudSyncState } from '../types';
-import { normalizeCategory, hydrateVocabItems } from './storage';
+import {
+    normalizeCategory,
+    hydrateVocabItems,
+    createEmptyItemStats,
+    expandMeaningAbbreviations,
+} from './storage';
 
 const NAS_WEBHOOK_STORAGE_KEY = 'soi_vocab_nas_webhook_url_v1';
 const SYNCED_IDS_KEY = 'soi_vocab_synced_n8n_ids_v1';
@@ -27,10 +32,14 @@ export function loadNasWebhookUrl(): string {
 
 export function saveNasWebhookUrl(url: string): void {
     const trimmed = url.trim();
-    if (trimmed) {
-        localStorage.setItem(NAS_WEBHOOK_STORAGE_KEY, trimmed);
-    } else {
-        localStorage.removeItem(NAS_WEBHOOK_STORAGE_KEY);
+    try {
+        if (trimmed) {
+            localStorage.setItem(NAS_WEBHOOK_STORAGE_KEY, trimmed);
+        } else {
+            localStorage.removeItem(NAS_WEBHOOK_STORAGE_KEY);
+        }
+    } catch {
+        // 저장소 접근 오류 무시
     }
 }
 
@@ -41,17 +50,24 @@ function getDbWebhookUrl(inboxWebhookUrl?: string): string {
 }
 
 export function resetNasSyncHistory(): void {
-    localStorage.removeItem(SYNCED_IDS_KEY);
+    try {
+        localStorage.removeItem(SYNCED_IDS_KEY);
+    } catch {
+        // 저장소 접근 오류 무시
+    }
 }
 
 export async function clearNasRemoteDb(customWebhookUrl?: string): Promise<void> {
     const webhookUrl = (customWebhookUrl ?? loadNasWebhookUrl()).trim();
     if (!webhookUrl) return;
     const separator = webhookUrl.includes('?') ? '&' : '?';
-    await fetch(`${webhookUrl}${separator}clear=1`, {
+    const response = await fetch(`${webhookUrl}${separator}clear=1`, {
         method: 'GET',
         headers: { Accept: 'application/json' },
     });
+    if (!response.ok) {
+        throw new Error(`NAS 초기화 응답 오류 (${response.status})`);
+    }
     resetNasSyncHistory();
 }
 
@@ -98,7 +114,11 @@ function loadSyncedIds(): Set<string> {
 }
 
 function saveSyncedIds(ids: Set<string>): void {
-    localStorage.setItem(SYNCED_IDS_KEY, JSON.stringify(Array.from(ids)));
+    try {
+        localStorage.setItem(SYNCED_IDS_KEY, JSON.stringify(Array.from(ids)));
+    } catch {
+        // 저장소 접근 오류 무시
+    }
 }
 
 export async function fetchNewNasVocab(
@@ -198,9 +218,10 @@ export async function fetchNewNasVocab(
             id: rowId,
             word: row.word.trim(),
             phonetic: row.phonetic?.trim() || undefined,
-            meaning: row.meaning.trim(),
+            meaning: expandMeaningAbbreviations(row.meaning),
             example: row.example?.trim() || undefined,
             tag,
+            itemStats: createEmptyItemStats(),
             card: createEmptyCard(new Date(now.getTime() + idx)),
             createdAt: row.created_at || now.getTime() + idx,
         });
